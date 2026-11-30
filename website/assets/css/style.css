@@ -1014,3 +1014,19 @@ a.loc:hover { color: var(--ink); }
 .immo-btn { position: relative; }
 .immo-btn svg { width: 18px; height: 18px; }
 .immo-inner:hover .immo-btn { background: var(--yellow); color: var(--ink); }
+
+/* YouTube */
+.way-ic.yt { background: #ff0000; color: #fff; }
+.way-ic.yt { --yt-play: #ff0000; }
+.f-list { --yt-play: #1f1f24; }
+.ways { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.ways .way { grid-column: span 2; }
+.ways .way:nth-child(n+4) { grid-column: span 3; }
+@media (max-width: 1100px) { .ways { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ways .way, .ways .way:nth-child(n+4) { grid-column: auto; } .ways .way:nth-child(5) { grid-column: span 2; } }
+@media (max-width: 560px) { .ways { grid-template-columns: 1fr; } .ways .way:nth-child(5) { grid-column: auto; } }
+.stock-yt { display: flex; align-items: center; gap: 14px; margin-top: 26px; padding: 16px 20px; border-radius: 12px; background: #fff; color: var(--text); text-decoration: none; box-shadow: 0 10px 30px rgba(0,0,0,.05); transition: transform .2s; }
+.stock-yt:hover { transform: translateY(-2px); }
+.stock-yt svg { flex: none; width: 34px; height: 34px; color: #ff0000; }
+.stock-yt span { flex: 1; font-size: .95rem; }
+.stock-yt b { color: var(--ink); }
+.stock-yt i { font-style: normal; font-size: 1.2rem; color: var(--ink); }
