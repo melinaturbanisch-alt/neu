@@ -1008,8 +1008,8 @@ a.loc:hover { color: var(--ink); }
 
 /* SANISA Immobilien – Band */
 .immo-band { background: #e9e9ea; overflow: hidden; }
-.immo-inner { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: clamp(60px, 8vw, 104px) 16px; text-decoration: none; color: var(--ink); text-align: center; }
-.immo-bg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 400 clamp(5.5rem, 19vw, 16rem)/1 "Chonburi", Georgia, serif; letter-spacing: .02em; color: #fff; pointer-events: none; user-select: none; white-space: nowrap; }
+.immo-inner { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: clamp(240px, 25vw, 360px); padding: 40px 16px; text-decoration: none; color: var(--ink); text-align: center; }
+.immo-bg { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font: 400 clamp(3.4rem, 10.5vw, 9.5rem)/.98 "Chonburi", Georgia, serif; letter-spacing: .02em; color: #fff; pointer-events: none; user-select: none; white-space: nowrap; }
 .immo-script { position: relative; font: 400 clamp(2.4rem, 5.4vw, 4.3rem)/1.2 "Great Vibes", "Brush Script MT", cursive; color: var(--ink); text-wrap: balance; }
 .immo-btn { position: relative; }
 .immo-btn svg { width: 18px; height: 18px; }
@@ -1030,3 +1030,6 @@ a.loc:hover { color: var(--ink); }
 .stock-yt span { flex: 1; font-size: .95rem; }
 .stock-yt b { color: var(--ink); }
 .stock-yt i { font-style: normal; font-size: 1.2rem; color: var(--ink); }
+.immo-arrow { display: inline-block; width: .42em; height: .42em; margin-left: .25em; vertical-align: middle; transition: transform .25s; }
+.immo-inner:hover .immo-arrow { transform: translateX(6px); }
+.immo-inner:hover .immo-script { color: #000; }
