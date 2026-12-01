@@ -106,7 +106,7 @@
     $("#v-title").textContent = v ? "Fahrzeug bearbeiten" : "Fahrzeug anlegen";
     vForm.reset();
     const d = v || { kategorie: "LKW", status: "aktiv" };
-    ["kategorie", "typ", "hersteller", "modell", "titel", "ez", "ps", "km", "stunden", "getriebe", "preis_netto", "text", "status"].forEach((n) => { if (vForm[n]) vForm[n].value = d[n] ?? ""; });
+    ["kategorie", "typ", "hersteller", "modell", "titel", "ez", "ps", "km", "stunden", "getriebe", "preis_netto", "text", "youtube", "status"].forEach((n) => { if (vForm[n]) vForm[n].value = d[n] ?? ""; });
     photos = v ? (v.bilder ? [...v.bilder] : v.bild ? [v.bild] : []) : [];
     drawThumbs();
     $("#v-dialog").showModal();
@@ -126,7 +126,7 @@
     const data = {
       kategorie: vForm.kategorie.value, typ: vForm.typ.value.trim(), hersteller: vForm.hersteller.value.trim(), modell: vForm.modell.value.trim(),
       titel: vForm.titel.value.trim(), ez: vForm.ez.value, ps: num("ps"), km: num("km"), stunden: num("stunden"),
-      getriebe: vForm.getriebe.value || null, preis_netto: num("preis_netto"), text: vForm.text.value.trim(), status: vForm.status.value,
+      getriebe: vForm.getriebe.value || null, preis_netto: num("preis_netto"), text: vForm.text.value.trim(), youtube: vForm.youtube.value.trim(), status: vForm.status.value,
       bilder: photos, bild: photos[0] || "", beispiel: false,
     };
     if (editId) Object.assign(vehicles.find((x) => x.id === editId), data);

@@ -107,9 +107,10 @@
         </div>
         <div class="row">
           <label>Getriebe<select name="getriebe"><option value="">–</option><option>Automatik</option><option>Schaltgetriebe</option></select></label>
-          <label><span>Preis netto (€) <em class="opt">(leer = auf Anfrage)</em></span><input name="preis_netto" type="number" min="0" step="100"></label>
+          <label><span>Preis netto (€) <em class="opt">(nur intern, wird nicht angezeigt)</em></span><input name="preis_netto" type="number" min="0" step="100"></label>
         </div>
-        <label>Kurzbeschreibung<textarea name="text" rows="3"></textarea></label>
+        <label>Beschreibung<textarea name="text" rows="4" placeholder="Zustand, Ausstattung, Besonderheiten …"></textarea></label>
+        <label><span>YouTube-Video <em class="opt">(Link aus YouTube kopieren, optional)</em></span><input name="youtube" type="url" placeholder="https://www.youtube.com/watch?v=…"></label>
         <div class="row">
           <label>Status<select name="status"><option value="aktiv">Aktiv (sichtbar)</option><option value="reserviert">Reserviert</option><option value="verkauft">Verkauft (ausgeblendet)</option></select></label>
           <span></span>

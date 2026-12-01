@@ -142,17 +142,17 @@ function card(v) {
   ].filter(Boolean).join("");
   // Preise werden nicht angezeigt – alle Fahrzeuge „Preis auf Anfrage“
   const price = `<span class="price"><b>Preis auf Anfrage</b></span>`;
-  const link = $("#kontakt") ? "#kontakt" : "kontakt.html";
+  const link = `fahrzeug.html?id=${encodeURIComponent(v.id || "")}`;
   return `
     <article class="vehicle">
       <div class="vehicle-media">${media}<span class="tag">${esc(v.typ || LABEL[v.kategorie] || v.kategorie)}</span>${v.beispiel ? `<span class="demo">Beispiel</span>` : ""}</div>
       <div class="vehicle-body">
-        <h4>${esc(title)}</h4>
+        <h4><a class="v-link" href="${link}">${esc(title)}</a></h4>
         <a class="loc" href="https://www.google.com/maps/search/?api=1&amp;query=SANISA+GmbH+Otto-Hahn-Stra%C3%9Fe+13+35510+Butzbach" target="_blank" rel="noopener"><svg><use href="${SPRITE}#i-pin"/></svg>Butzbach</a>
         ${specs ? `<div class="specs">${specs}</div>` : ""}
         <div class="vehicle-foot">
           ${price}
-          <a class="more-link" href="${link}">Anfragen »</a>
+          <a class="more-link" href="${link}" tabindex="-1">Details »</a>
         </div>
       </div>
     </article>`;
