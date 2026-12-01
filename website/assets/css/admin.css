@@ -153,3 +153,12 @@
 .media-tip { font-size: .82rem; color: var(--muted); margin: 14px 0 0; }
 @media (max-width: 1000px) { .site-grid { grid-template-columns: 1fr; } }
 @media (max-width: 520px) { .media-row { flex-direction: column; align-items: flex-start; } .media-prev { width: 100%; } }
+
+.more-fields { border: 1px dashed #d6d6da; border-radius: 10px; padding: 10px 14px; margin: 4px 0 14px; }
+.more-fields summary { cursor: pointer; font-weight: 500; font-size: .92rem; }
+.more-fields[open] summary { margin-bottom: 12px; }
+.tpl-box { background: #fafaf7; border: 1px solid #ecebe5; border-radius: 12px; padding: 14px; margin: 6px 0 14px; }
+.tpl-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+.tpl-hint { font-size: .8rem; color: #6b6b70; margin: 0 0 10px; line-height: 1.5; }
+.tpl-box textarea { font-family: inherit; font-size: .9rem; line-height: 1.5; }
+.btn-sm { padding: .55rem 1rem; font-size: .8rem; }

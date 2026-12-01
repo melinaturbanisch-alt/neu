@@ -15,12 +15,27 @@
     return m ? m[1] : "";
   };
 
+
+  // Einfache Formatierung: "## " = Zwischenüberschrift, "- " = Aufzählung, Leerzeile = neuer Absatz
+  function richText(src) {
+    const out = []; let list = [];
+    const flush = () => { if (list.length) { out.push(`<ul>${list.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>`); list = []; } };
+    String(src).split(/\n/).map((l) => l.trim()).forEach((l) => {
+      if (!l) return flush();
+      if (/^##\s+/.test(l)) { flush(); out.push(`<h3>${esc(l.replace(/^##\s+/, ""))}</h3>`); }
+      else if (/^[-•*]\s+/.test(l)) list.push(l.replace(/^[-•*]\s+/, ""));
+      else { flush(); out.push(`<p>${esc(l)}</p>`); }
+    });
+    flush();
+    return out.join("");
+  }
+
   /* Galerie */
   const stage = $("#vd-stage"), thumbs = $("#vd-thumbs"), count = $("#vd-count");
   function show(i) {
     if (!pics.length) return;
     cur = (i + pics.length) % pics.length;
-    stage.innerHTML = `<img src="${esc(pics[cur])}" alt="${esc(vTitle(veh))} – Bild ${cur + 1}">`;
+    stage.innerHTML = `<img src="${esc(pics[cur])}" alt="${esc(vTitle(veh))} gebraucht – Ansicht ${cur + 1}">`;
     count.textContent = pics.length > 1 ? `${cur + 1} / ${pics.length}` : "";
     $$(".vd-thumb", thumbs).forEach((b, k) => b.classList.toggle("is-active", k === cur));
     const lbImg = $("#lb-img"); if (!$("#lb").hidden) lbImg.src = pics[cur];
@@ -84,7 +99,6 @@
       return;
     }
     const title = vTitle(veh);
-    document.title = `${title} | SANISA`;
     $("#vd-title").textContent = title;
     $("#vd-tag").textContent = veh.typ || LABEL[veh.kategorie] || veh.kategorie || "";
     $("#ask-title").textContent = title;
@@ -111,16 +125,47 @@
     $("#vd-keys").innerHTML = keys.map(([l, v, ic]) => `<div><svg><use href="${SPRITE}#${ic}"/></svg><span>${esc(l)}</span><b>${esc(v)}</b></div>`).join("");
 
     // Technische Daten
+    const kg = (n) => (n ? `${fmt.format(n)} kg` : "");
+    const leistung = veh.ps ? (veh.kw ? `${veh.kw} kW (${veh.ps} PS)` : `${veh.ps} PS`) : "";
     const rows = [
       [t("Kategorie"), LABEL[veh.kategorie] || veh.kategorie], [t("Aufbau / Art"), veh.typ], [t("Hersteller"), veh.hersteller], [t("Modell"), veh.modell],
-      [t("Erstzulassung"), ezText(veh.ez)], [t("Kilometerstand"), veh.km != null ? `${fmt.format(veh.km)} km` : ""],
-      [t("Betriebsstunden"), veh.stunden != null ? `${fmt.format(veh.stunden)} Bh` : ""], [t("Leistung"), veh.ps ? `${veh.ps} PS` : ""],
+      [t("Erstzulassung"), ezText(veh.ez)], [t("Baujahr"), veh.baujahr], [t("Kilometerstand"), veh.km != null ? `${fmt.format(veh.km)} km` : ""],
+      [t("Betriebsstunden"), veh.stunden != null ? `${fmt.format(veh.stunden)} Bh` : ""], [t("Leistung"), leistung],
       [t("Getriebe"), veh.getriebe], [t("Kraftstoff"), veh.kraftstoff], [t("Schadstoffklasse"), veh.euronorm],
-      [t("Achsen"), veh.achsen], [t("Gewicht"), veh.gewicht ? `${fmt.format(veh.gewicht)} t` : ""], [t("Standort"), "35510 Butzbach"],
+      [t("Achsen"), veh.achsen], [t("Radformel"), veh.radformel], [t("Federung"), veh.federung], [t("Fahrerhaus"), veh.fahrerhaus],
+      [t("Radstand"), veh.radstand], [t("Laderaum (L × B × H)"), veh.laderaum],
+      [t("Zul. Gesamtgewicht"), veh.zgg_kg ? kg(veh.zgg_kg) : veh.gewicht ? `${fmt.format(veh.gewicht)} t` : ""],
+      [t("Leergewicht"), kg(veh.leergewicht_kg)], [t("Nutzlast"), kg(veh.nutzlast_kg)], [t("Standort"), "35510 Butzbach"],
     ].filter(([, v]) => v !== undefined && v !== null && v !== "");
     $("#vd-specs").innerHTML = rows.map(([l, v]) => `<div><dt>${esc(l)}</dt><dd>${esc(v)}</dd></div>`).join("");
-    $("#vd-text").innerHTML = (veh.beschreibung || veh.text || t("Weitere Informationen zu diesem Fahrzeug erhalten Sie gern auf Anfrage."))
-      .split(/\n+/).map((p) => `<p>${esc(p)}</p>`).join("");
+    $("#vd-text").innerHTML = richText(veh.beschreibung || veh.text || t("Weitere Informationen zu diesem Fahrzeug erhalten Sie gern auf Anfrage."));
+    // Ausstattung
+    const aus = (veh.ausstattung || []).filter(Boolean);
+    $("#vd-specs").insertAdjacentHTML("afterend", aus.length ? `<h2 class="vd-h vd-h-aus">${t("Ausstattung")}</h2><ul class="vd-aus">${aus.map((a) => `<li><svg><use href="${SPRITE}#i-check"/></svg>${esc(a)}</li>`).join("")}</ul>` : "");
+
+    // Für Google: Titel, Beschreibung, strukturierte Daten
+    const seoTitle = `${title} gebraucht kaufen | SANISA Butzbach`;
+    document.title = seoTitle;
+    const metaD = [veh.typ, veh.ez && `EZ ${ezText(veh.ez)}`, veh.km != null && `${fmt.format(veh.km)} km`, veh.stunden != null && `${fmt.format(veh.stunden)} Bh`, leistung, veh.euronorm].filter(Boolean).join(", ");
+    const desc = `${title}: ${metaD}. Jetzt bei SANISA in Butzbach ansehen und anfragen. Export möglich.`;
+    let md = document.querySelector('meta[name="description"]');
+    if (!md) { md = document.createElement("meta"); md.name = "description"; document.head.appendChild(md); }
+    md.content = desc;
+    const abs = (u) => new URL(u, location.href).href;
+    const ld = {
+      "@context": "https://schema.org", "@type": ["Product", "Vehicle"], name: title, description: desc,
+      brand: veh.hersteller ? { "@type": "Brand", name: veh.hersteller } : undefined, model: veh.modell || undefined,
+      image: pics.map(abs), vehicleConfiguration: veh.typ || undefined,
+      dateVehicleFirstRegistered: veh.ez || undefined, productionDate: veh.baujahr ? String(veh.baujahr) : undefined,
+      mileageFromOdometer: veh.km != null ? { "@type": "QuantitativeValue", value: veh.km, unitCode: "KMT" } : undefined,
+      vehicleTransmission: veh.getriebe || undefined, fuelType: veh.kraftstoff || undefined, numberOfAxles: veh.achsen || undefined,
+      vehicleEngine: veh.ps ? { "@type": "EngineSpecification", enginePower: { "@type": "QuantitativeValue", value: veh.ps, unitCode: "BHP" } } : undefined,
+      itemCondition: "https://schema.org/UsedCondition",
+      offers: { "@type": "Offer", availability: "https://schema.org/InStock", url: location.href,
+        seller: { "@type": "AutoDealer", name: "SANISA GmbH", telephone: "+49 6033 9285448",
+          address: { "@type": "PostalAddress", streetAddress: "Otto-Hahn-Straße 13", postalCode: "35510", addressLocality: "Butzbach", addressCountry: "DE" } } },
+    };
+    const sc = document.createElement("script"); sc.type = "application/ld+json"; sc.textContent = JSON.stringify(ld); document.head.appendChild(sc);
 
     // Video: erst nach Klick laden (keine Verbindung zu YouTube vorher)
     const vid = ytId(veh.youtube);

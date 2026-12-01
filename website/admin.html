@@ -106,10 +106,47 @@
           <label>Betriebsstunden<input name="stunden" type="number" min="0"></label>
         </div>
         <div class="row">
-          <label>Getriebe<select name="getriebe"><option value="">–</option><option>Automatik</option><option>Schaltgetriebe</option></select></label>
-          <label><span>Preis netto (€) <em class="opt">(nur intern, wird nicht angezeigt)</em></span><input name="preis_netto" type="number" min="0" step="100"></label>
+          <label>Leistung (kW)<input name="kw" type="number" min="0"></label>
+          <label>Baujahr<input name="baujahr" type="number" min="1950" max="2100"></label>
         </div>
-        <label>Beschreibung<textarea name="text" rows="4" placeholder="Zustand, Ausstattung, Besonderheiten …"></textarea></label>
+        <div class="row">
+          <label>Getriebe<select name="getriebe"><option value="">–</option><option>Automatik</option><option>Schaltgetriebe</option></select></label>
+          <label>Kraftstoff<select name="kraftstoff"><option value="">–</option><option>Diesel</option><option>Benzin</option><option>Elektro</option><option>Hybrid</option><option>Gas</option></select></label>
+        </div>
+        <div class="row">
+          <label>Schadstoffklasse<input name="euronorm" placeholder="z. B. Euro 6, Stufe V"></label>
+          <label>Achsen<input name="achsen" type="number" min="1" max="10"></label>
+        </div>
+        <details class="more-fields">
+          <summary>Weitere Daten (Maße, Gewichte, Aufbau)</summary>
+          <div class="row">
+            <label>Radformel<input name="radformel" placeholder="z. B. 4x2, 6x4"></label>
+            <label>Federung<input name="federung" placeholder="z. B. Luft/Luft, Blatt/Luft"></label>
+          </div>
+          <div class="row">
+            <label>Fahrerhaus<input name="fahrerhaus" placeholder="z. B. Fernverkehr, Nahverkehr"></label>
+            <label>Radstand<input name="radstand" placeholder="z. B. 5,18 m"></label>
+          </div>
+          <div class="row">
+            <label>Laderaum (L × B × H)<input name="laderaum" placeholder="z. B. 7,10 × 2,30 × 2,00 m"></label>
+            <label>Zul. Gesamtgewicht (kg)<input name="zgg_kg" type="number" min="0"></label>
+          </div>
+          <div class="row">
+            <label>Leergewicht (kg)<input name="leergewicht_kg" type="number" min="0"></label>
+            <label>Nutzlast (kg)<input name="nutzlast_kg" type="number" min="0"></label>
+          </div>
+        </details>
+        <label><span>Ausstattung <em class="opt">(eine pro Zeile)</em></span><textarea name="ausstattung" rows="4" placeholder="Scheckheftgepflegt&#10;Klimaanlage&#10;Standheizung"></textarea></label>
+        <label><span>Preis netto (€) <em class="opt">(nur intern, wird nicht angezeigt)</em></span><input name="preis_netto" type="number" min="0" step="100"></label>
+        <div class="tpl-box">
+          <div class="tpl-head">
+            <span class="up-label">Anzeigentext für die Website</span>
+            <button type="button" class="btn btn-dark btn-sm" id="v-tpl">Text aus Vorlage erstellen</button>
+          </div>
+          <p class="tpl-hint">Erst die Daten oben ausfüllen, dann auf den Knopf drücken. Der Text entsteht nach unserer festen Struktur und kann danach frei angepasst werden. Bitte nicht den mobile.de-Text hineinkopieren, damit Google keinen doppelten Inhalt findet.<br><b>## </b> am Zeilenanfang = Zwischenüberschrift, <b>- </b> = Aufzählungspunkt.</p>
+          <textarea name="beschreibung" rows="14" placeholder="Hier entsteht der Anzeigentext …"></textarea>
+        </div>
+        <input type="hidden" name="text">
         <label><span>YouTube-Video <em class="opt">(Link aus YouTube kopieren, optional)</em></span><input name="youtube" type="url" placeholder="https://www.youtube.com/watch?v=…"></label>
         <div class="row">
           <label>Status<select name="status"><option value="aktiv">Aktiv (sichtbar)</option><option value="reserviert">Reserviert</option><option value="verkauft">Verkauft (ausgeblendet)</option></select></label>

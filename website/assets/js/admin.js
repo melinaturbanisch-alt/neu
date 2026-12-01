@@ -106,11 +106,62 @@
     $("#v-title").textContent = v ? "Fahrzeug bearbeiten" : "Fahrzeug anlegen";
     vForm.reset();
     const d = v || { kategorie: "LKW", status: "aktiv" };
-    ["kategorie", "typ", "hersteller", "modell", "titel", "ez", "ps", "km", "stunden", "getriebe", "preis_netto", "text", "youtube", "status"].forEach((n) => { if (vForm[n]) vForm[n].value = d[n] ?? ""; });
+    ["kategorie", "typ", "hersteller", "modell", "titel", "ez", "ps", "kw", "baujahr", "km", "stunden", "getriebe", "kraftstoff", "euronorm", "achsen", "radformel", "federung", "fahrerhaus", "radstand", "laderaum", "zgg_kg", "leergewicht_kg", "nutzlast_kg", "preis_netto", "text", "beschreibung", "youtube", "status"].forEach((n) => { if (vForm[n]) vForm[n].value = d[n] ?? ""; });
+    vForm.ausstattung.value = (d.ausstattung || []).join("\n");
+    if (!vForm.beschreibung.value && d.text) vForm.beschreibung.value = d.text;
     photos = v ? (v.bilder ? [...v.bilder] : v.bild ? [v.bild] : []) : [];
     drawThumbs();
     $("#v-dialog").showModal();
   }
+
+  /* Anzeigentext aus Vorlage – feste Struktur für alle Fahrzeuge */
+  function buildText() {
+    const f = (n) => (vForm[n] ? vForm[n].value.trim() : "");
+    const n = (k) => (f(k) === "" ? null : +f(k));
+    const name = [f("hersteller"), f("modell")].filter(Boolean).join(" ") || "Fahrzeug";
+    const typ = f("typ"), ez = f("ez"), jahr = n("baujahr") || (ez ? +ez.slice(0, 4) : null);
+    const ezT = ez ? `${ez.slice(5, 7)}/${ez.slice(0, 4)}` : "";
+    const ps = n("ps"), kw = n("kw"), km = n("km"), bh = n("stunden");
+    const leistung = ps ? (kw ? `${kw} kW (${ps} PS)` : `${ps} PS`) : "";
+    const istMaschine = vForm.kategorie.value !== "LKW";
+    const aus = f("ausstattung").split("\n").map((x) => x.trim()).filter(Boolean);
+    const L = [];
+    // Einleitung
+    let intro = `Zum Verkauf steht ${istMaschine ? "eine" : "ein"} ${name}${typ ? ` (${typ})` : ""}${jahr ? ` aus dem Jahr ${jahr}` : ""}.`;
+    if (leistung) intro += ` Der Motor leistet ${leistung}${f("getriebe") ? `, kombiniert mit ${f("getriebe") === "Automatik" ? "einem Automatikgetriebe" : "einem Schaltgetriebe"}` : ""}.`;
+    if (km != null) intro += ` Die Laufleistung beträgt ${nf.format(km)} km.`;
+    if (bh != null) intro += ` Bisher wurden ${nf.format(bh)} Betriebsstunden geleistet.`;
+    intro += " Das Fahrzeug steht bei uns in Butzbach und kann vor Ort besichtigt werden.";
+    L.push(intro, "");
+    // Eckdaten
+    const top = [
+      leistung && `${leistung}${f("getriebe") ? ` mit ${f("getriebe") === "Automatik" ? "Automatikgetriebe" : "Schaltgetriebe"}` : ""}`,
+      (f("euronorm") || ezT) && [f("euronorm"), ezT && `Erstzulassung ${ezT}`].filter(Boolean).join(", "),
+      km != null && `${nf.format(km)} km Laufleistung`, bh != null && `${nf.format(bh)} Betriebsstunden`,
+      f("federung") && `Federung ${f("federung")}`, ...aus,
+    ].filter(Boolean);
+    if (top.length) L.push("## Das Wichtigste auf einen Blick", ...top.map((x) => `- ${x}`), "");
+    // Aufbau und Maße
+    const mass = [
+      typ && `Aufbau: ${typ}`, f("laderaum") && `Laderaum: ${f("laderaum")} (L × B × H)`,
+      (f("radstand") || f("radformel")) && [f("radstand") && `Radstand ${f("radstand")}`, f("radformel") && `Radformel ${f("radformel")}`].filter(Boolean).join(", "),
+      n("zgg_kg") && `Zulässiges Gesamtgewicht ${nf.format(n("zgg_kg"))} kg`, n("leergewicht_kg") && `Leergewicht ${nf.format(n("leergewicht_kg"))} kg`,
+      n("nutzlast_kg") && `Nutzlast ${nf.format(n("nutzlast_kg"))} kg`, f("fahrerhaus") && `Fahrerhaus: ${f("fahrerhaus")}`,
+    ].filter(Boolean);
+    if (mass.length) L.push("## Aufbau und Maße", ...mass.map((x) => `- ${x}`), "");
+    L.push("## Geeignet für", "[Bitte ergänzen: Für wen ist das Fahrzeug ideal? z. B. Bauunternehmen, Landwirte, Speditionen, Abbruchfirmen]", "");
+    L.push("## Ihre Vorteile bei SANISA", "- Persönliche Beratung durch unser Team in Butzbach", "- Hilfe beim Export: Ausfuhrerklärung, Zollabwicklung und Kennzeichen", "- Ankauf Ihres gebrauchten Fahrzeugs möglich", "");
+    L.push("Angebot freibleibend und unverbindlich. Zwischenverkauf und Irrtümer vorbehalten.");
+    return L.join("\n");
+  }
+  $("#v-tpl").addEventListener("click", () => {
+    if (vForm.beschreibung.value.trim() && !confirm("Den vorhandenen Text durch die Vorlage ersetzen?")) return;
+    vForm.beschreibung.value = buildText();
+    vForm.beschreibung.focus();
+    const i = vForm.beschreibung.value.indexOf("[Bitte ergänzen");
+    if (i > -1) vForm.beschreibung.setSelectionRange(i, vForm.beschreibung.value.indexOf("]", i) + 1);
+    toast("Text erstellt. Bitte den markierten Teil ergänzen.");
+  });
   $("#add-vehicle").addEventListener("click", () => openVehicle(null));
   $("#v-rows").addEventListener("click", (e) => {
     const tr = e.target.closest("tr[data-id]"); if (!tr) return;
@@ -126,7 +177,12 @@
     const data = {
       kategorie: vForm.kategorie.value, typ: vForm.typ.value.trim(), hersteller: vForm.hersteller.value.trim(), modell: vForm.modell.value.trim(),
       titel: vForm.titel.value.trim(), ez: vForm.ez.value, ps: num("ps"), km: num("km"), stunden: num("stunden"),
-      getriebe: vForm.getriebe.value || null, preis_netto: num("preis_netto"), text: vForm.text.value.trim(), youtube: vForm.youtube.value.trim(), status: vForm.status.value,
+      getriebe: vForm.getriebe.value || null, kraftstoff: vForm.kraftstoff.value || null, euronorm: vForm.euronorm.value.trim() || null, achsen: num("achsen"),
+      kw: num("kw"), baujahr: num("baujahr"), radformel: vForm.radformel.value.trim(), federung: vForm.federung.value.trim(), fahrerhaus: vForm.fahrerhaus.value.trim(),
+      radstand: vForm.radstand.value.trim(), laderaum: vForm.laderaum.value.trim(), zgg_kg: num("zgg_kg"), leergewicht_kg: num("leergewicht_kg"), nutzlast_kg: num("nutzlast_kg"),
+      gewicht: num("zgg_kg") ? Math.round(num("zgg_kg") / 100) / 10 : null,
+      ausstattung: vForm.ausstattung.value.split("\n").map((x) => x.trim()).filter(Boolean),
+      preis_netto: num("preis_netto"), beschreibung: vForm.beschreibung.value.trim(), text: vForm.text.value.trim(), youtube: vForm.youtube.value.trim(), status: vForm.status.value,
       bilder: photos, bild: photos[0] || "", beispiel: false,
     };
     if (editId) Object.assign(vehicles.find((x) => x.id === editId), data);

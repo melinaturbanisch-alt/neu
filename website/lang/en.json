@@ -658,5 +658,16 @@
  "Weitere Informationen zu diesem Fahrzeug erhalten Sie gern auf Anfrage.": "More information about this vehicle is available on request.",
  "Video abspielen": "Play video",
  "Beim Abspielen wird eine Verbindung zu YouTube hergestellt.": "Playing the video connects to YouTube.",
- "Bitte prüfen Sie die E-Mail-Adresse.": "Please check the email address."
+ "Bitte prüfen Sie die E-Mail-Adresse.": "Please check the email address.",
+ "Baujahr": "Year of manufacture",
+ "Radformel": "Wheel formula",
+ "Federung": "Suspension",
+ "Fahrerhaus": "Cab",
+ "Radstand": "Wheelbase",
+ "Laderaum (L × B × H)": "Load space (L × W × H)",
+ "Zul. Gesamtgewicht": "Gross vehicle weight",
+ "Leergewicht": "Empty weight",
+ "Nutzlast": "Payload",
+ "Ausstattung": "Equipment",
+ "Viehtransporter": "Livestock truck"
 }
