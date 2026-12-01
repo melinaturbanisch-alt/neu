@@ -1,0 +1,438 @@
+// SANISA – Mitarbeiter-Bereich (Vorschau-Version)
+// Daten liegen vorerst im Browser (localStorage). Später ersetzt eine Server-Schnittstelle
+// die Funktionen load()/save(); die Oberfläche bleibt gleich.
+(function () {
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const nf = new Intl.NumberFormat("de-DE");
+  const KEY = { v: "sanisa-demo-vehicles", t: "sanisa-demo-team", r: "sanisa-demo-requests" };
+
+  try { if (sessionStorage.getItem("sanisa-demo-login") !== "1") { location.replace("login.html"); return; } } catch {}
+
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+    set(k, v) {
+      try { localStorage.setItem(k, JSON.stringify(v)); return true; }
+      catch { toast("Speicher voll – bitte weniger oder kleinere Fotos verwenden."); return false; }
+    },
+  };
+
+  let vehicles = [], team = [], requests = [];
+
+  const demoRequests = () => [
+    { id: "r1", art: "Ankauf", datum: new Date(Date.now() - 36e5 * 3).toISOString(), name: "Beispiel: Thomas K.", telefon: "+49 170 0000000", kontaktweg: "WhatsApp", fahrzeug: "LKW · MAN TGS 26.440 · 2018 · 480.000 km", text: "Zustand: Einsatzbereit mit Mängeln · Standort: 61231 Bad Nauheim · Preisvorstellung: 35.000 €", fotos: 4, status: "neu" },
+    { id: "r2", art: "Kontakt", datum: new Date(Date.now() - 864e5).toISOString(), name: "Beispiel: Bau GmbH", telefon: "+49 6031 000000", kontaktweg: "Anruf", fahrzeug: "Fahrzeug kaufen", text: "Wir suchen einen Radlader ca. 10 t, Baujahr ab 2015.", fotos: 0, status: "neu" },
+  ];
+
+  async function load() {
+    vehicles = store.get(KEY.v);
+    team = store.get(KEY.t);
+    requests = store.get(KEY.r);
+    if (!vehicles) vehicles = (await (await fetch("data/fahrzeuge.json", { cache: "no-store" })).json()).map((v) => ({ status: "aktiv", ...v }));
+    if (!team) team = await (await fetch("data/team.json", { cache: "no-store" })).json();
+    if (!requests) requests = demoRequests();
+  }
+  const save = () => store.set(KEY.v, vehicles) && store.set(KEY.t, team) && store.set(KEY.r, requests);
+
+  function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove("show"), 2600); }
+
+  /* Navigation */
+  $$(".adm-nav button").forEach((b) => b.addEventListener("click", () => {
+    $$(".adm-nav button").forEach((x) => x.classList.toggle("is-active", x === b));
+    $$(".adm-view").forEach((v) => v.classList.toggle("is-active", v.id === "view-" + b.dataset.view));
+  }));
+  $("#logout").addEventListener("click", () => { try { sessionStorage.removeItem("sanisa-demo-login"); } catch {} location.href = "login.html"; });
+  $("#reset-demo").addEventListener("click", async () => {
+    if (!confirm("Alle Änderungen in der Vorschau verwerfen?")) return;
+    Object.values(KEY).forEach((k) => { try { localStorage.removeItem(k); } catch {} });
+    try { window.SanisaSite.texts.set({}); await window.SanisaSite.media.clear(); } catch {}
+    await load(); renderAll(); toast("Vorschau zurückgesetzt.");
+  });
+  $$("dialog .js-close").forEach((b) => b.addEventListener("click", () => b.closest("dialog").close()));
+
+  /* Bilder verkleinern (spart Speicher) */
+  function shrink(file, max = 1200) {
+    return new Promise((res) => {
+      const img = new Image(), url = URL.createObjectURL(file);
+      img.onload = () => {
+        const s = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement("canvas"); c.width = img.width * s; c.height = img.height * s;
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg", 0.72));
+      };
+      img.onerror = () => res(null);
+      img.src = url;
+    });
+  }
+
+  /* ---------- Fahrzeuge ---------- */
+  const title = (v) => v.titel || [v.hersteller, v.modell].filter(Boolean).join(" ") || "Ohne Titel";
+  const ezTxt = (ez) => { if (!ez) return "–"; const [y, m] = String(ez).split("-"); return m ? `${m}/${y}` : y; };
+  const STATUS = { aktiv: "Aktiv", reserviert: "Reserviert", verkauft: "Verkauft" };
+
+  let stFilter = "bestand";
+  const stOk = (v, f) => { const st = v.status || "aktiv"; return f === "alle" || (f === "bestand" ? st !== "verkauft" : st === f); };
+  const dmy = (d) => (d ? d.split("-").reverse().join(".") : "");
+  function renderVehicles() {
+    const q = $("#v-search").value.trim().toLowerCase(), k = $("#v-filter").value;
+    const list = vehicles.filter((v) => stOk(v, stFilter) && (!k || v.kategorie === k) && (!q || (title(v) + " " + (v.typ || "")).toLowerCase().includes(q)));
+    $("#v-count").textContent = vehicles.filter((v) => v.status !== "verkauft").length;
+    $$("#v-status button").forEach((b) => { $("em", b).textContent = vehicles.filter((v) => stOk(v, b.dataset.st)).length; });
+    $("#arch-note").hidden = stFilter !== "verkauft";
+    $("#v-rows").innerHTML = list.map((v) => {
+      const sold = v.status === "verkauft";
+      return `
+      <tr data-id="${esc(v.id)}" class="${sold ? "is-sold" : ""}">
+        <td><div class="v-thumb">${(v.bilder && v.bilder[0]) || v.bild ? `<img src="${esc((v.bilder && v.bilder[0]) || v.bild)}" alt="">` : ""}</div></td>
+        <td><b>${esc(title(v))}</b><small>${esc(v.typ || "")}</small></td>
+        <td>${esc(v.kategorie === "Industrie" ? "Industrieanlage" : v.kategorie)}</td>
+        <td>${esc(ezTxt(v.ez))}</td>
+        <td>${v.km != null ? nf.format(v.km) + " km" : v.stunden != null ? nf.format(v.stunden) + " Bh" : "–"}</td>
+        <td>${v.preis_netto ? nf.format(v.preis_netto) + " €" : "<span class='muted'>auf Anfrage</span>"}</td>
+        <td><span class="pill pill-${esc(v.status || "aktiv")}">${STATUS[v.status || "aktiv"]}</span>${sold && v.verkauft_am ? `<span class="sold-date">am ${esc(dmy(v.verkauft_am))}</span>` : ""}</td>
+        <td class="acts"><button class="js-edit">Bearbeiten</button><button class="js-copy" title="Neues Fahrzeug mit diesen Daten anlegen">Als Vorlage kopieren</button>${sold
+          ? '<button class="js-back" title="Wieder auf der Website zeigen">Wieder online</button>'
+          : '<button class="js-sell" title="Von der Website nehmen und ins Archiv legen">Verkauft</button>'}<button class="js-del" title="Endgültig löschen">Löschen</button></td>
+      </tr>`; }).join("") || `<tr><td colspan="8" class="empty">Keine Fahrzeuge gefunden.</td></tr>`;
+  }
+  $$("#v-status button").forEach((b) => b.addEventListener("click", () => {
+    stFilter = b.dataset.st; $$("#v-status button").forEach((x) => x.classList.toggle("is-active", x === b)); renderVehicles();
+  }));
+  // Archiv-Regel: nach 12 Monaten "verkauft" nur noch das Titelbild behalten
+  function tidyArchive() {
+    const limit = Date.now() - 365 * 864e5; let n = 0;
+    vehicles.forEach((v) => {
+      if (v.status === "verkauft" && v.verkauft_am && Date.parse(v.verkauft_am) < limit && v.bilder && v.bilder.length > 1) {
+        v.bilder = v.bilder.slice(0, 1); v.youtube = ""; n++;
+      }
+    });
+    if (n) save();
+  }
+  $("#v-search").addEventListener("input", renderVehicles);
+  $("#v-filter").addEventListener("change", renderVehicles);
+
+  let editId = null, photos = [];
+  const vForm = $("#v-form");
+  function drawThumbs() {
+    $("#v-thumbs").innerHTML = photos.map((p, i) => `<div class="thumb"><img src="${p}" alt="">${i === 0 ? '<span class="cover">Titelbild</span>' : ""}<button type="button" data-i="${i}" aria-label="Foto entfernen">×</button></div>`).join("");
+  }
+  $("#v-thumbs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; photos.splice(+b.dataset.i, 1); drawThumbs(); });
+  $("#v-photos").addEventListener("change", async (e) => {
+    for (const f of [...e.target.files].slice(0, 15 - photos.length)) { const d = await shrink(f); if (d) photos.push(d); }
+    e.target.value = ""; drawThumbs();
+  });
+
+  function openVehicle(v) {
+    editId = v ? v.id : null;
+    $("#v-title").textContent = v ? "Fahrzeug bearbeiten" : "Fahrzeug anlegen";
+    vForm.reset();
+    const d = v || { kategorie: "LKW", status: "aktiv" };
+    ["kategorie", "typ", "hersteller", "modell", "titel", "ez", "ps", "kw", "baujahr", "km", "stunden", "getriebe", "kraftstoff", "euronorm", "achsen", "radformel", "federung", "fahrerhaus", "radstand", "laderaum", "zgg_kg", "leergewicht_kg", "nutzlast_kg", "einsatzgewicht_kg", "preis_netto", "text", "beschreibung", "beschreibung_en", "youtube", "status"].forEach((n) => { if (vForm[n]) vForm[n].value = d[n] ?? ""; });
+    vForm.ausstattung.value = (d.ausstattung || []).join("\n");
+    vForm.extra.value = (d.extra || []).map((x) => `${x[0]}: ${x[1]}`).join("\n");
+    if (!vForm.beschreibung.value && d.text) vForm.beschreibung.value = d.text;
+    photos = v ? (v.bilder ? [...v.bilder] : v.bild ? [v.bild] : []) : [];
+    drawThumbs();
+    $("#v-dialog").showModal();
+    if (vDlg.classList.contains("with-preview")) setTimeout(() => { pvSize(); pvSend(); }, 50);
+  }
+
+  /* Anzeigentext aus Vorlage – kurz, einfache Sätze, Deutsch + Englisch */
+  const EN = { Automatik: "an automatic gearbox", Schaltgetriebe: "a manual gearbox", Fernverkehr: "long-haul", Nahverkehr: "short-haul",
+    Sattelzugmaschine: "tractor unit", Viehtransporter: "livestock truck", Kipper: "tipper", Abrollkipper: "hook lift truck", Koffer: "box truck",
+    Pritsche: "flatbed truck", Silo: "silo truck", Tankwagen: "tanker", Betonmischer: "concrete mixer", Kühlkoffer: "refrigerated truck",
+    Radlader: "wheel loader", Bagger: "excavator", Kettenbagger: "crawler excavator", Mobilbagger: "wheeled excavator", Minibagger: "mini excavator",
+    Dumper: "dumper", Planierraupe: "bulldozer", Siebanlage: "screening plant", Schredder: "shredder", Brecher: "crusher", Stapler: "forklift" };
+  const enFed = (x) => x.replace(/Luft/g, "air").replace(/Blatt/g, "leaf").replace(/Feder/g, "spring");
+  function buildText() {
+    const f = (k) => (vForm[k] ? vForm[k].value.trim() : "");
+    const n = (k) => (f(k) === "" ? null : +f(k));
+    const name = [f("hersteller"), f("modell")].filter(Boolean).join(" ") || "Fahrzeug";
+    const typ = f("typ"), ez = f("ez"), jahr = n("baujahr") || (ez ? +ez.slice(0, 4) : null);
+    const ezT = ez ? `${ez.slice(5, 7)}/${ez.slice(0, 4)}` : "";
+    const ps = n("ps"), kw = n("kw"), km = n("km"), bh = n("stunden"), gt = f("getriebe");
+    const lkw = vForm.kategorie.value === "LKW";
+    const enNum = (x) => new Intl.NumberFormat("en-GB").format(x);
+    const aus = f("ausstattung").split("\n").map((x) => x.trim()).filter(Boolean);
+    const de = [], en = [];
+    // 1 Was ist es
+    de.push(`${name}${typ ? ` als ${typ}` : ""}.${jahr ? ` Baujahr ${jahr}` : ""}${ezT ? `, Erstzulassung ${ezT}` : ""}${jahr || ezT ? "." : ""}`);
+    en.push(`${name}${typ ? ` ${EN[typ] || typ}` : ""}.${jahr ? ` Year ${jahr}` : ""}${ezT ? `, first registration ${ezT}` : ""}${jahr || ezT ? "." : ""}`);
+    // 2 Technik
+    const d2 = [], e2 = [];
+    if (ps) { d2.push(`${lkw ? "Der LKW" : "Die Maschine"} hat ${ps} PS${kw ? ` (${kw} kW)` : ""}${gt ? ` und ${gt === "Automatik" ? "ein Automatikgetriebe" : "ein Schaltgetriebe"}` : ""}.`);
+              e2.push(`It has ${ps} hp${kw ? ` (${kw} kW)` : ""}${gt ? ` and ${EN[gt] || gt}` : ""}.`); }
+    if (km != null) { d2.push(`Laufleistung: ${nf.format(km)} km.`); e2.push(`Mileage: ${enNum(km)} km.`); }
+    if (bh != null) { d2.push(`Betriebsstunden: ${nf.format(bh)}.`); e2.push(`Operating hours: ${enNum(bh)}.`); }
+    if (f("federung")) { d2.push(`Federung: ${f("federung")}.`); e2.push(`Suspension: ${enFed(f("federung"))}.`); }
+    if (f("laderaum")) { d2.push(`Laderaum: ${f("laderaum")} (L × B × H).`); e2.push(`Load space: ${f("laderaum").replace(/,/g, ".")} (L × W × H).`); }
+    if (f("fahrerhaus")) { d2.push(`Fahrerhaus: ${f("fahrerhaus")}.`); e2.push(`Cab: ${EN[f("fahrerhaus")] || f("fahrerhaus")}.`); }
+    if (n("zgg_kg")) { d2.push(`Zulässiges Gesamtgewicht: ${nf.format(n("zgg_kg"))} kg.`); e2.push(`Gross vehicle weight: ${enNum(n("zgg_kg"))} kg.`); }
+    if (d2.length) { de.push(d2.join(" ")); en.push(e2.join(" ")); }
+    // 3 Ausstattung + Zielgruppe
+    de.push(`${aus.length ? `Ausstattung: ${aus.join(", ")}. ` : ""}Gut geeignet für [bitte ergänzen, z. B. Bauunternehmen, Landwirte, Speditionen].`);
+    en.push(`${aus.length ? "Equipment: see list above. " : ""}Well suited for [please add, e.g. construction companies, farmers, hauliers].`);
+    // 4 Standort + Export
+    de.push(`${lkw ? "Der LKW" : "Die Maschine"} steht bei uns in Butzbach und kann besichtigt werden. Export ist möglich: Wir helfen bei Ausfuhrerklärung, Zoll und Kennzeichen.`);
+    en.push(`The ${lkw ? "truck" : "machine"} is at our yard in Butzbach, Germany, and can be viewed. Export is possible: we help with the export declaration, customs and number plates.`);
+    return { de: de.join("\n\n"), en: en.join("\n\n") };
+  }
+  $("#v-tpl").addEventListener("click", () => {
+    if ((vForm.beschreibung.value.trim() || vForm.beschreibung_en.value.trim()) && !confirm("Die vorhandenen Texte durch die Vorlage ersetzen?")) return;
+    const r = buildText();
+    vForm.beschreibung.value = r.de; vForm.beschreibung_en.value = r.en;
+    vForm.beschreibung.focus();
+    const i = r.de.indexOf("[bitte ergänzen");
+    if (i > -1) vForm.beschreibung.setSelectionRange(i, r.de.indexOf("]", i) + 1);
+    toast("Texte erstellt. Bitte die markierte Stelle ergänzen.");
+    pvSend();
+  });
+  // Formular → Fahrzeugdaten (für Speichern und Vorschau)
+  function collect() {
+    const num = (n) => (vForm[n].value === "" ? null : +vForm[n].value);
+    return {
+      kategorie: vForm.kategorie.value, typ: vForm.typ.value.trim(), hersteller: vForm.hersteller.value.trim(), modell: vForm.modell.value.trim(),
+      titel: vForm.titel.value.trim(), ez: vForm.ez.value, ps: num("ps"), km: num("km"), stunden: num("stunden"),
+      getriebe: vForm.getriebe.value || null, kraftstoff: vForm.kraftstoff.value || null, euronorm: vForm.euronorm.value.trim() || null, achsen: num("achsen"),
+      kw: num("kw"), baujahr: num("baujahr"), radformel: vForm.radformel.value.trim(), federung: vForm.federung.value.trim(), fahrerhaus: vForm.fahrerhaus.value.trim(),
+      radstand: vForm.radstand.value.trim(), laderaum: vForm.laderaum.value.trim(), zgg_kg: num("zgg_kg"), leergewicht_kg: num("leergewicht_kg"), nutzlast_kg: num("nutzlast_kg"),
+      einsatzgewicht_kg: num("einsatzgewicht_kg"),
+      gewicht: (num("zgg_kg") || num("einsatzgewicht_kg")) ? Math.round((num("zgg_kg") || num("einsatzgewicht_kg")) / 100) / 10 : null,
+      extra: vForm.extra.value.split("\n").map((l) => { const i = l.indexOf(":"); return i > 0 ? [l.slice(0, i).trim(), l.slice(i + 1).trim()] : null; }).filter((x) => x && x[0] && x[1]),
+      ausstattung: vForm.ausstattung.value.split("\n").map((x) => x.trim()).filter(Boolean),
+      preis_netto: num("preis_netto"), beschreibung: vForm.beschreibung.value.trim(), beschreibung_en: vForm.beschreibung_en.value.trim(), text: vForm.text.value.trim(), youtube: vForm.youtube.value.trim(), status: vForm.status.value,
+      bilder: photos, bild: photos[0] || "", beispiel: false,
+    };
+  }
+
+  /* Live-Vorschau */
+  const vDlg = $("#v-dialog"), pvWrap = $("#pv-wrap"), pvFrame = $("#pv-frame");
+  let pvDev = "phone", pvTimer = null;
+  function pvSize() {
+    if (!vDlg.classList.contains("with-preview")) return;
+    const W = pvDev === "phone" ? 390 : 1280, pad = 32;
+    const avail = pvWrap.clientWidth - pad, availH = pvWrap.clientHeight - pad;
+    const sc = Math.min(1, avail / W);
+    pvFrame.style.width = W + "px";
+    pvFrame.style.height = (pvDev === "phone" ? Math.min(844, availH / sc) : availH / sc) + "px";
+    pvFrame.style.transform = `scale(${sc})`;
+    pvFrame.style.left = Math.max(16, (pvWrap.clientWidth - W * sc) / 2) + "px";
+    pvWrap.classList.toggle("is-phone", pvDev === "phone");
+  }
+  function pvSend() {
+    if (!vDlg.classList.contains("with-preview") || !pvFrame.contentWindow) return;
+    const d = collect();
+    if (!d.hersteller) d.hersteller = "Hersteller";
+    pvFrame.contentWindow.postMessage({ type: "sanisa-vorschau", vehicle: { id: editId || "neu", ...d } }, location.origin);
+  }
+  const pvLater = () => { clearTimeout(pvTimer); pvTimer = setTimeout(pvSend, 250); };
+  const narrow = () => matchMedia("(max-width: 1100px)").matches;
+  function pvOpen(on) {
+    vDlg.classList.toggle("with-preview", on);
+    $("#v-preview").hidden = !on;
+    if (narrow()) { const b = $("#pv-big"); b.setAttribute("aria-pressed", on); $("span", b).textContent = on ? "Schließen" : "Groß ansehen"; }
+    if (on) {
+      if (!pvFrame.src.includes("fahrzeug.html")) pvFrame.src = "fahrzeug.html?vorschau=1";
+      requestAnimationFrame(() => { pvSize(); pvSend(); });
+    }
+  }
+  $("#v-prev-toggle").addEventListener("click", () => pvOpen(!vDlg.classList.contains("with-preview")));
+  $$(".pv-seg button").forEach((b) => b.addEventListener("click", () => {
+    pvDev = b.dataset.dev; $$(".pv-seg button").forEach((x) => x.classList.toggle("is-active", x === b)); pvSize();
+  }));
+  window.addEventListener("message", (e) => { if (e.origin === location.origin && e.data && e.data.type === "sanisa-vorschau-bereit") pvSend(); });
+  // Vorschau groß über den ganzen Bildschirm
+  function pvBig(on) {
+    const pane = $("#v-preview"), b = $("#pv-big");
+    pane.classList.toggle("is-big", on);
+    b.setAttribute("aria-pressed", on);
+    $("span", b).textContent = on ? "Schließen" : "Groß ansehen";
+    requestAnimationFrame(pvSize);
+  }
+  $("#pv-big").addEventListener("click", () => { if (narrow()) pvOpen(false); else pvBig(!$("#v-preview").classList.contains("is-big")); });
+  vDlg.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (narrow() && vDlg.classList.contains("with-preview")) { e.preventDefault(); pvOpen(false); }
+    else if ($("#v-preview").classList.contains("is-big")) { e.preventDefault(); pvBig(false); }
+  });
+  vDlg.addEventListener("close", () => pvBig(false));
+  window.addEventListener("resize", pvSize);
+  vForm.addEventListener("input", pvLater);
+  vForm.addEventListener("change", pvLater);
+  $("#v-photos").addEventListener("change", () => setTimeout(pvSend, 600));
+  $("#v-thumbs").addEventListener("click", () => setTimeout(pvSend, 50));
+  const today = () => new Date().toISOString().slice(0, 10);
+  // Als Vorlage kopieren: Daten und Text übernehmen, Fahrzeug-Eigenes leeren
+  function copyVehicle(v) {
+    const d = { ...v };
+    ["id", "datum", "verkauft_am", "bilder", "bild", "youtube", "km", "stunden", "ez", "baujahr", "preis_netto"].forEach((k) => delete d[k]);
+    d.status = "aktiv"; d.beispiel = false;
+    openVehicle(null);
+    ["kategorie", "typ", "hersteller", "modell", "titel", "ps", "kw", "getriebe", "kraftstoff", "euronorm", "achsen", "radformel", "federung", "fahrerhaus",
+      "radstand", "laderaum", "zgg_kg", "leergewicht_kg", "nutzlast_kg", "einsatzgewicht_kg", "text", "beschreibung", "beschreibung_en", "status"]
+      .forEach((n) => { if (vForm[n]) vForm[n].value = d[n] ?? ""; });
+    vForm.ausstattung.value = (d.ausstattung || []).join("\n");
+    vForm.extra.value = (d.extra || []).map((x) => `${x[0]}: ${x[1]}`).join("\n");
+    $("#v-title").textContent = "Kopie anlegen";
+    toast("Kopie erstellt. Bitte Fotos, Erstzulassung und Kilometer/Stunden neu eintragen und den Text anpassen.");
+    if (typeof pvSend === "function") setTimeout(pvSend, 100);
+  }
+  $("#add-vehicle").addEventListener("click", () => openVehicle(null));
+  $("#v-rows").addEventListener("click", (e) => {
+    const tr = e.target.closest("tr[data-id]"); if (!tr) return;
+    const v = vehicles.find((x) => x.id === tr.dataset.id);
+    if (e.target.closest(".js-edit")) openVehicle(v);
+    if (e.target.closest(".js-copy")) copyVehicle(v);
+    if (e.target.closest(".js-sell")) { v.status = "verkauft"; v.verkauft_am = today(); save(); renderVehicles(); toast("Als verkauft markiert. Das Fahrzeug liegt jetzt im Archiv."); }
+    if (e.target.closest(".js-back")) { v.status = "aktiv"; delete v.verkauft_am; save(); renderVehicles(); toast("Das Fahrzeug ist wieder auf der Website."); }
+    if (e.target.closest(".js-del") && confirm(`„${title(v)}“ endgültig löschen?\n\nTipp: Mit „Verkauft“ bleibt das Fahrzeug im Archiv und kann später als Vorlage dienen.`)) {
+      vehicles = vehicles.filter((x) => x !== v); save(); renderVehicles(); toast("Fahrzeug gelöscht.");
+    }
+  });
+  vForm.addEventListener("submit", (e) => {
+    if (!vForm.hersteller.value.trim()) { e.preventDefault(); vForm.hersteller.focus(); return; }
+    const data = collect();
+    const prev = editId ? vehicles.find((x) => x.id === editId) : null;
+    if (data.status === "verkauft") data.verkauft_am = (prev && prev.verkauft_am) || today();
+    else if (prev) delete prev.verkauft_am;
+    if (editId) Object.assign(prev, data);
+    else vehicles.unshift({ id: "v" + Date.now(), datum: new Date().toISOString().slice(0, 10), ...data });
+    if (save()) toast(editId ? "Änderungen gespeichert." : "Fahrzeug angelegt.");
+    renderVehicles();
+  });
+
+  /* ---------- Anfragen ---------- */
+  function renderRequests() {
+    const fresh = requests.filter((r) => r.status === "neu").length;
+    $("#req-badge").textContent = fresh || ""; $("#req-badge").hidden = !fresh;
+    $("#req-list").innerHTML = requests.map((r) => `
+      <article class="req ${r.status === "neu" ? "is-new" : ""}" data-id="${esc(r.id)}">
+        <div class="req-top"><span class="pill ${r.art === "Ankauf" ? "pill-ankauf" : "pill-kontakt"}">${esc(r.art)}</span>${r.status === "neu" ? '<span class="pill pill-neu">Neu</span>' : ""}<time>${new Date(r.datum).toLocaleString("de-DE", { dateStyle: "medium", timeStyle: "short" })}</time></div>
+        <h3>${esc(r.fahrzeug)}</h3>
+        <p>${esc(r.text)}</p>
+        <div class="req-meta"><span><b>${esc(r.name)}</b></span><a href="tel:${esc(r.telefon.replace(/[^+\d]/g, ""))}">${esc(r.telefon)}</a><span>Wunsch: ${esc(r.kontaktweg)}</span>${r.fotos ? `<span>${r.fotos} Fotos</span>` : ""}</div>
+        <div class="req-acts">${r.status === "neu" ? '<button class="btn btn-dark js-done">Als erledigt markieren</button>' : '<span class="muted">Erledigt</span>'}</div>
+      </article>`).join("") || `<p class="empty">Noch keine Anfragen.</p>`;
+  }
+  $("#req-list").addEventListener("click", (e) => {
+    const a = e.target.closest(".req"); if (!a || !e.target.closest(".js-done")) return;
+    requests.find((r) => r.id === a.dataset.id).status = "erledigt"; save(); renderRequests();
+  });
+
+  /* ---------- Team ---------- */
+  let tEdit = null, tPhoto = "";
+  const tForm = $("#t-form");
+  function renderTeam() {
+    const groups = [...new Set(team.map((m) => m.gruppe || ""))];
+    $("#t-groups").innerHTML = groups.map((g) => `<option value="${esc(g)}">`).join("");
+    $("#t-list").innerHTML = groups.map((g) => `
+      <h3 class="ta-group">${esc(g || "Ohne Bereich")}</h3>
+      <div class="ta-grid">${team.map((m, i) => ({ m, i })).filter(({ m }) => (m.gruppe || "") === g).map(({ m, i }) => `
+        <div class="ta-card" data-i="${i}">
+          <div class="ta-photo">${m.bild ? `<img src="${esc(m.bild)}" alt="">` : `<span>${esc((m.name || "?").split(" ").map((w) => w[0]).join("").slice(0, 2))}</span>`}</div>
+          <div class="ta-info"><b>${esc(m.name)}</b><small>${esc(m.rolle || "")}</small></div>
+          <div class="ta-acts"><button class="js-up" title="Nach oben">↑</button><button class="js-tedit">Bearbeiten</button><button class="js-tdel" title="Entfernen">×</button></div>
+        </div>`).join("")}</div>`).join("");
+  }
+  function openMember(i) {
+    tEdit = i; const m = i == null ? { gruppe: "" } : team[i];
+    $("#t-title").textContent = i == null ? "Person hinzufügen" : "Person bearbeiten";
+    tForm.reset(); ["name", "rolle", "gruppe", "email", "telefon"].forEach((n) => (tForm[n].value = m[n] || ""));
+    tPhoto = m.bild || ""; $("#t-thumb").innerHTML = tPhoto ? `<div class="thumb"><img src="${tPhoto}" alt=""></div>` : "";
+    $("#t-dialog").showModal();
+  }
+  $("#t-photo").addEventListener("change", async (e) => { const f = e.target.files[0]; if (!f) return; tPhoto = await shrink(f, 800); $("#t-thumb").innerHTML = `<div class="thumb"><img src="${tPhoto}" alt=""></div>`; });
+  $("#add-member").addEventListener("click", () => openMember(null));
+  $("#t-list").addEventListener("click", (e) => {
+    const c = e.target.closest(".ta-card"); if (!c) return; const i = +c.dataset.i;
+    if (e.target.closest(".js-tedit")) openMember(i);
+    if (e.target.closest(".js-tdel") && confirm(`${team[i].name} entfernen?`)) { team.splice(i, 1); save(); renderTeam(); }
+    if (e.target.closest(".js-up")) {
+      const g = team[i].gruppe; const prev = team.slice(0, i).map((m, j) => ({ m, j })).filter(({ m }) => m.gruppe === g).pop();
+      if (prev) { [team[prev.j], team[i]] = [team[i], team[prev.j]]; save(); renderTeam(); }
+    }
+  });
+  tForm.addEventListener("submit", (e) => {
+    if (!tForm.name.value.trim()) { e.preventDefault(); tForm.name.focus(); return; }
+    const d = { name: tForm.name.value.trim(), rolle: tForm.rolle.value.trim(), gruppe: tForm.gruppe.value.trim(), email: tForm.email.value.trim(), telefon: tForm.telefon.value.trim(), bild: tPhoto };
+    if (tEdit == null) team.push(d); else Object.assign(team[tEdit], d);
+    if (save()) toast("Team gespeichert."); renderTeam();
+  });
+
+
+  /* ---------- Website (Bilder, Video, Texte) ---------- */
+  const S = window.SanisaSite;
+  let siteDefaults = {}, origMedia = {};
+  async function loadSiteDefaults() {
+    const html = await (await fetch("index.html", { cache: "no-store" })).text();
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    for (const [k, f] of Object.entries(S.FIELDS)) {
+      const el = doc.querySelector(f.sel);
+      siteDefaults[k] = el ? (f.html ? el.innerHTML.replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").trim() : el.textContent.trim()) : "";
+    }
+    const v = doc.querySelector(".stage-video");
+    origMedia = {
+      heroVideo: v && v.querySelector("source") ? v.querySelector("source").getAttribute("src") : "",
+      heroPoster: v ? v.getAttribute("poster") : "",
+      aboutImg: (doc.querySelector(S.MEDIA.aboutImg.sel) || {}).getAttribute ? doc.querySelector(S.MEDIA.aboutImg.sel).getAttribute("src") : "",
+    };
+  }
+  function renderSiteFields() {
+    const t = S.texts.get();
+    $("#site-fields").innerHTML = Object.entries(S.FIELDS).map(([k, f]) => {
+      const val = esc(t[k] != null && t[k] !== "" ? t[k] : siteDefaults[k] || "");
+      const changed = t[k] != null && t[k] !== "" && t[k] !== siteDefaults[k];
+      return `<label><span>${esc(f.label)} ${changed ? '<em class="changed">geändert</em>' : ""}</span>${f.html || (siteDefaults[k] || "").length > 70 ? `<textarea name="${k}" rows="3">${val}</textarea>` : `<input name="${k}" value="${val}">`}</label>`;
+    }).join("");
+  }
+  async function renderSiteMedia() {
+    const rows = [];
+    for (const [k, m] of Object.entries(S.MEDIA)) {
+      const blob = await S.media.get(k).catch(() => null);
+      const src = blob ? URL.createObjectURL(blob) : origMedia[k];
+      const isVideo = k === "heroVideo";
+      rows.push(`
+        <div class="media-row" data-k="${k}">
+          <div class="media-prev">${src ? (isVideo ? `<video src="${esc(src)}" muted playsinline loop autoplay></video>` : `<img src="${esc(src)}" alt="">`) : ""}</div>
+          <div class="media-info">
+            <b>${esc(m.label)}</b>
+            <small>${blob ? `Eigene Datei · ${(blob.size / 1048576).toFixed(1)} MB` : "Original"}</small>
+            <div class="media-acts">
+              <label class="btn btn-dark media-btn">${isVideo ? "Video" : "Bild"} austauschen<input type="file" accept="${m.accept}" hidden></label>
+              ${blob ? '<button type="button" class="js-media-reset">Original</button>' : ""}
+            </div>
+          </div>
+        </div>`);
+    }
+    $("#site-media").innerHTML = rows.join("") + '<p class="media-tip">Tipp: Videos am besten im Querformat, kurz (5–10 Sekunden) und unter 20 MB. Bilder im Querformat, mindestens 1600 Pixel breit.</p>';
+  }
+  $("#site-media").addEventListener("change", async (e) => {
+    const inp = e.target.closest("input[type=file]"); if (!inp || !inp.files[0]) return;
+    const k = inp.closest(".media-row").dataset.k, file = inp.files[0];
+    if (k === "heroVideo" && file.size > 80 * 1048576) { toast("Das Video ist zu groß (max. 80 MB)."); return; }
+    let blob = file;
+    if (k !== "heroVideo") { const d = await shrink(file, 2400); if (d) blob = await (await fetch(d)).blob(); }
+    try { await S.media.set(k, blob); toast("Gespeichert. Mit „Vorschau ansehen“ prüfen."); } catch { toast("Speichern nicht möglich (Speicher voll?)."); }
+    renderSiteMedia();
+  });
+  $("#site-media").addEventListener("click", async (e) => {
+    if (!e.target.closest(".js-media-reset")) return;
+    await S.media.del(e.target.closest(".media-row").dataset.k); toast("Original wiederhergestellt."); renderSiteMedia();
+  });
+  $("#site-texts").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const t = {};
+    for (const k of Object.keys(S.FIELDS)) { const v = e.target[k].value.trim(); if (v && v !== siteDefaults[k]) t[k] = v; }
+    if (S.texts.set(t)) toast("Texte gespeichert. Mit „Vorschau ansehen“ prüfen.");
+    renderSiteFields();
+  });
+  $("#site-reset").addEventListener("click", () => {
+    if (!confirm("Alle Text-Änderungen verwerfen?")) return;
+    S.texts.set({}); renderSiteFields(); toast("Original-Texte wiederhergestellt.");
+  });
+  if (location.hash === "#website") $('.adm-nav [data-view="website"]').click();
+
+  function renderAll() { tidyArchive(); renderVehicles(); renderRequests(); renderTeam(); renderSiteFields(); renderSiteMedia(); }
+  Promise.all([load(), loadSiteDefaults()]).then(renderAll);
+})();

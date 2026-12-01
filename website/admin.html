@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Mitarbeiter-Bereich | SANISA</title>
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon.png">
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body class="admin-page">
+  <aside class="adm-side">
+    <a href="index.html" class="adm-logo"><img src="assets/img/logo-hell.svg" alt="SANISA"></a>
+    <nav class="adm-nav">
+      <button data-view="fahrzeuge" class="is-active"><svg><use href="assets/img/icons.svg#i-truck"/></svg>Fahrzeuge</button>
+      <button data-view="anfragen"><svg><use href="assets/img/icons.svg#i-mail"/></svg>Anfragen <span class="adm-badge" id="req-badge"></span></button>
+      <button data-view="team"><svg><use href="assets/img/icons.svg#i-hand"/></svg>Team</button>
+      <button data-view="website"><svg><use href="assets/img/icons.svg#i-globe"/></svg>Website</button>
+    </nav>
+    <div class="adm-user">
+      <span class="adm-avatar">D</span><span><b>Demo-Zugang</b><small>Vorschau-Version</small></span>
+      <button id="logout" title="Abmelden">Abmelden</button>
+    </div>
+  </aside>
+
+  <main class="adm-main">
+    <div class="adm-demo"><svg><use href="assets/img/icons.svg#i-lock"/></svg><span><b>Vorschau-Version:</b> Änderungen werden nur in diesem Browser gespeichert und erscheinen noch nicht auf der Website. Die echte Speicherung folgt mit dem Firmen-Hosting.</span><button id="reset-demo">Demo zurücksetzen</button></div>
+
+    <!-- FAHRZEUGE -->
+    <section class="adm-view is-active" id="view-fahrzeuge">
+      <header class="adm-head">
+        <div><h1>Fahrzeuge</h1><p><span id="v-count">0</span> Fahrzeuge im Bestand</p></div>
+        <div class="adm-head-actions">
+          <button class="btn btn-yellow f-call" id="add-vehicle"><span class="plus">+</span>Fahrzeug anlegen</button>
+        </div>
+      </header>
+      <div class="adm-toolbar">
+        <label class="stock-search"><svg><use href="assets/img/icons.svg#i-search"/></svg><input type="search" id="v-search" placeholder="Suchen …"></label>
+        <select id="v-filter"><option value="">Alle Kategorien</option><option>LKW</option><option>Baumaschine</option><option>Industrie</option></select>
+        <div class="st-seg" id="v-status" role="group" aria-label="Status">
+          <button type="button" data-st="bestand" class="is-active">Im Bestand <em></em></button>
+          <button type="button" data-st="reserviert">Reserviert <em></em></button>
+          <button type="button" data-st="verkauft">Verkauft <em></em></button>
+          <button type="button" data-st="alle">Alle <em></em></button>
+        </div>
+      </div>
+      <p class="arch-note" id="arch-note" hidden>Verkaufte Fahrzeuge sind auf der Website nicht mehr sichtbar. Wer einen alten Link öffnet, sieht „Verkauft“ und ähnliche Fahrzeuge. Nach 12 Monaten im Archiv werden die Fotos automatisch bis auf das Titelbild entfernt, damit kein Speicherplatz verloren geht.</p>
+      <div class="adm-table-wrap">
+        <table class="adm-table">
+          <thead><tr><th></th><th>Fahrzeug</th><th>Kategorie</th><th>EZ</th><th>km / Bh</th><th>Preis netto</th><th>Status</th><th></th></tr></thead>
+          <tbody id="v-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ANFRAGEN -->
+    <section class="adm-view" id="view-anfragen">
+      <header class="adm-head"><div><h1>Anfragen</h1><p>Ankauf- und Kontaktanfragen von der Website</p></div></header>
+      <div class="req-list" id="req-list"></div>
+    </section>
+
+    <!-- TEAM -->
+    <section class="adm-view" id="view-team">
+      <header class="adm-head">
+        <div><h1>Team</h1><p>Mitarbeiter auf der Website pflegen</p></div>
+        <div class="adm-head-actions"><button class="btn btn-yellow f-call" id="add-member"><span class="plus">+</span>Person hinzufügen</button></div>
+      </header>
+      <div class="team-admin" id="t-list"></div>
+    </section>
+    <!-- WEBSITE -->
+    <section class="adm-view" id="view-website">
+      <header class="adm-head">
+        <div><h1>Website</h1><p>Bilder, Video und Texte der Startseite austauschen</p></div>
+        <div class="adm-head-actions"><a class="btn btn-yellow f-call" href="index.html?vorschau=1" target="_blank" rel="noopener"><svg><use href="assets/img/icons.svg#i-globe"/></svg>Vorschau ansehen</a></div>
+      </header>
+      <div class="site-grid">
+        <div class="site-card">
+          <h2>Bilder &amp; Video</h2>
+          <div id="site-media"></div>
+        </div>
+        <form class="site-card form" id="site-texts">
+          <h2>Texte</h2>
+          <div id="site-fields"></div>
+          <div class="site-actions"><button type="submit" class="btn btn-yellow">Texte speichern</button><button type="button" class="btn btn-ghost-dark" id="site-reset">Original wiederherstellen</button></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Fahrzeug-Formular -->
+  <dialog class="adm-dialog v-dialog" id="v-dialog">
+    <form method="dialog" class="form" id="v-form">
+      <header><h2 id="v-title">Fahrzeug anlegen</h2><div class="hd-actions"><button type="button" class="btn btn-ghost-dark btn-sm" id="v-prev-toggle"><svg><use href="assets/img/icons.svg#i-search"/></svg>Vorschau</button><button type="button" class="x js-close" aria-label="Schließen">×</button></div></header>
+      <div class="dlg-body">
+        <div class="row">
+          <label>Kategorie<select name="kategorie"><option>LKW</option><option>Baumaschine</option><option value="Industrie">Industrieanlage</option></select></label>
+          <label>Aufbau / Art<input name="typ" placeholder="z. B. Sattelzugmaschine, Radlader"></label>
+        </div>
+        <div class="row">
+          <label>Hersteller<input name="hersteller" required placeholder="z. B. MAN"></label>
+          <label>Modell<input name="modell" placeholder="z. B. TGS 26.400"></label>
+        </div>
+        <label><span>Titel auf der Website <em class="opt">(optional, sonst Hersteller + Modell)</em></span><input name="titel"></label>
+        <div class="row">
+          <label>Erstzulassung<input name="ez" type="month"></label>
+          <label>Leistung (PS)<input name="ps" type="number" min="0"></label>
+        </div>
+        <div class="row">
+          <label>Kilometer<input name="km" type="number" min="0"></label>
+          <label>Betriebsstunden<input name="stunden" type="number" min="0"></label>
+        </div>
+        <div class="row">
+          <label>Leistung (kW)<input name="kw" type="number" min="0"></label>
+          <label>Baujahr<input name="baujahr" type="number" min="1950" max="2100"></label>
+        </div>
+        <div class="row">
+          <label>Getriebe<select name="getriebe"><option value="">–</option><option>Automatik</option><option>Schaltgetriebe</option></select></label>
+          <label>Kraftstoff<select name="kraftstoff"><option value="">–</option><option>Diesel</option><option>Benzin</option><option>Elektro</option><option>Hybrid</option><option>Gas</option></select></label>
+        </div>
+        <div class="row">
+          <label>Schadstoffklasse<input name="euronorm" placeholder="z. B. Euro 6, Stufe V"></label>
+          <label>Achsen<input name="achsen" type="number" min="1" max="10"></label>
+        </div>
+        <details class="more-fields">
+          <summary>Weitere Daten (Maße, Gewichte, Aufbau)</summary>
+          <div class="row">
+            <label>Radformel<input name="radformel" placeholder="z. B. 4x2, 6x4"></label>
+            <label>Federung<input name="federung" placeholder="z. B. Luft/Luft, Blatt/Luft"></label>
+          </div>
+          <div class="row">
+            <label>Fahrerhaus<input name="fahrerhaus" placeholder="z. B. Fernverkehr, Nahverkehr"></label>
+            <label>Radstand<input name="radstand" placeholder="z. B. 5,18 m"></label>
+          </div>
+          <div class="row">
+            <label>Laderaum (L × B × H)<input name="laderaum" placeholder="z. B. 7,10 × 2,30 × 2,00 m"></label>
+            <label>Zul. Gesamtgewicht (kg)<input name="zgg_kg" type="number" min="0"></label>
+          </div>
+          <div class="row">
+            <label>Leergewicht (kg)<input name="leergewicht_kg" type="number" min="0"></label>
+            <label>Nutzlast (kg)<input name="nutzlast_kg" type="number" min="0"></label>
+          </div>
+          <label><span>Weitere technische Daten <em class="opt">(je Zeile „Bezeichnung: Wert“, z. B. Tragkraft max.: 3.830 kg)</em></span><textarea name="extra" rows="4" placeholder="Tragkraft max.: 3.830 kg&#10;Max. Hubhöhe: 16,8 m&#10;Löffelbreite: 1.200 mm"></textarea></label>
+          <label>Einsatzgewicht (kg, bei Maschinen)<input name="einsatzgewicht_kg" type="number" min="0"></label>
+        </details>
+        <label><span>Ausstattung <em class="opt">(eine pro Zeile)</em></span><textarea name="ausstattung" rows="4" placeholder="Scheckheftgepflegt&#10;Klimaanlage&#10;Standheizung"></textarea></label>
+        <label><span>Preis netto (€) <em class="opt">(nur intern, wird nicht angezeigt)</em></span><input name="preis_netto" type="number" min="0" step="100"></label>
+        <div class="tpl-box">
+          <div class="tpl-head">
+            <span class="up-label">Anzeigentext für die Website</span>
+            <button type="button" class="btn btn-dark btn-sm" id="v-tpl">Text aus Vorlage erstellen</button>
+          </div>
+          <p class="tpl-hint">Daten oben eintragen und auf <b>„Text aus Vorlage erstellen“</b> drücken. Dann ist der Text vorbereitet: kurz durchlesen und ändern, was nicht passt.</p>
+          <label>Deutsch<textarea name="beschreibung" rows="8" placeholder="Hier entsteht der deutsche Text …"></textarea></label>
+          <label>Englisch<textarea name="beschreibung_en" rows="8" placeholder="English text …"></textarea></label>
+        </div>
+        <input type="hidden" name="text">
+        <label><span>YouTube-Video <em class="opt">(Link aus YouTube kopieren, optional)</em></span><input name="youtube" type="url" placeholder="https://www.youtube.com/watch?v=…"></label>
+        <div class="row">
+          <label>Status<select name="status"><option value="aktiv">Aktiv (sichtbar)</option><option value="reserviert">Reserviert</option><option value="verkauft">Verkauft (ausgeblendet)</option></select></label>
+          <span></span>
+        </div>
+        <div class="upload">
+          <span class="up-label">Fotos <em class="opt">(das erste ist das Titelbild)</em></span>
+          <label class="dropzone"><input type="file" id="v-photos" accept="image/*" multiple><svg><use href="assets/img/icons.svg#i-doc"/></svg><strong>Fotos hier ablegen oder <u>auswählen</u></strong><small>Am Handy direkt mit der Kamera</small></label>
+          <div class="thumbs" id="v-thumbs"></div>
+        </div>
+      </div>
+      <footer><button type="button" class="btn btn-ghost-dark js-close">Abbrechen</button><button type="submit" class="btn btn-yellow" value="save">Speichern</button></footer>
+    </form>
+    <aside class="v-preview" id="v-preview" hidden>
+      <div class="pv-bar">
+        <span class="pv-label">Live-Vorschau</span>
+        <div class="pv-seg" role="group" aria-label="Ansicht">
+          <button type="button" data-dev="phone" class="is-active">Handy</button>
+          <button type="button" data-dev="laptop">Laptop</button>
+        </div>
+        <button type="button" class="pv-big" id="pv-big" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Groß ansehen</span></button>
+      </div>
+      <div class="pv-wrap" id="pv-wrap"><iframe id="pv-frame" title="Vorschau der Anzeige" src="about:blank"></iframe></div>
+      <p class="pv-note">So sieht die Anzeige für Kunden aus. Änderungen erscheinen sofort.</p>
+    </aside>
+  </dialog>
+
+  <!-- Team-Formular -->
+  <dialog class="adm-dialog small" id="t-dialog">
+    <form method="dialog" class="form" id="t-form">
+      <header><h2 id="t-title">Person bearbeiten</h2><button type="button" class="x js-close" aria-label="Schließen">×</button></header>
+      <div class="dlg-body">
+        <label>Name<input name="name" required></label>
+        <label>Rolle<input name="rolle"></label>
+        <label>Bereich<input name="gruppe" list="t-groups"></label>
+        <datalist id="t-groups"></datalist>
+        <div class="row"><label>E-Mail<input name="email" type="email"></label><label>Telefon<input name="telefon" type="tel"></label></div>
+        <div class="upload"><span class="up-label">Foto</span><label class="dropzone"><input type="file" id="t-photo" accept="image/*"><strong>Foto <u>auswählen</u></strong></label><div class="thumbs" id="t-thumb"></div></div>
+      </div>
+      <footer><button type="button" class="btn btn-ghost-dark js-close">Abbrechen</button><button type="submit" class="btn btn-yellow" value="save">Speichern</button></footer>
+    </form>
+  </dialog>
+
+  <div class="adm-toast" id="toast" role="status"></div>
+  <script src="assets/js/site-content.js"></script>
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>
