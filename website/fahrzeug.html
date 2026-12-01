@@ -45,6 +45,7 @@
             <button type="button" class="vd-nav prev" aria-label="Vorheriges Bild">‹</button>
             <button type="button" class="vd-nav next" aria-label="Nächstes Bild">›</button>
             <span class="vd-count" id="vd-count"></span>
+            <span class="vd-progress" aria-hidden="true"></span>
             <button type="button" class="vd-zoom" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
           </div>
           <div class="vd-thumbs" id="vd-thumbs"></div>
@@ -53,7 +54,7 @@
         <aside class="vd-info">
           <div class="vd-card">
             <ul class="vd-facts" id="vd-facts"></ul>
-            <div class="vd-price"><span>Preis</span><b>Auf Anfrage</b></div>
+            <button type="button" class="vd-price js-ask"><span>Preis</span><b>Auf Anfrage<svg><use href="assets/img/icons.svg#i-arrow"/></svg></b></button>
             <button type="button" class="btn btn-yellow vd-ask js-ask"><svg><use href="assets/img/icons.svg#i-mail"/></svg>Jetzt anfragen</button>
             <div class="vd-quick">
               <a class="btn btn-ghost-dark" href="tel:+491773214225"><svg><use href="assets/img/icons.svg#i-phone"/></svg>Anrufen</a>
@@ -71,7 +72,6 @@
 
   <section class="section white vd-body">
     <div class="wrap vd-narrow">
-      <h2 class="vd-h">Auf einen Blick</h2>
       <div class="vd-tiles" id="vd-tiles"></div>
 
       <div id="vd-aus-wrap" hidden>
@@ -79,12 +79,14 @@
         <ul class="vd-chips" id="vd-aus"></ul>
       </div>
 
-      <h2 class="vd-h">Beschreibung</h2>
-      <div class="vd-text" id="vd-text" data-no-i18n></div>
-
-      <div id="vd-video-wrap">
-        <h2 class="vd-h">Video</h2>
-        <div id="vd-video"></div>
+      <div class="vd-desc-row">
+        <div class="vd-desc">
+          <h2 class="vd-h">Beschreibung</h2>
+          <div class="vd-text" id="vd-text" data-no-i18n></div>
+        </div>
+        <div class="vd-vid" id="vd-video-wrap">
+          <div id="vd-video"></div>
+        </div>
       </div>
 
       <details class="vd-all">

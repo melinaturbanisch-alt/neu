@@ -84,9 +84,9 @@
   </main>
 
   <!-- Fahrzeug-Formular -->
-  <dialog class="adm-dialog" id="v-dialog">
+  <dialog class="adm-dialog v-dialog" id="v-dialog">
     <form method="dialog" class="form" id="v-form">
-      <header><h2 id="v-title">Fahrzeug anlegen</h2><button type="button" class="x js-close" aria-label="Schließen">×</button></header>
+      <header><h2 id="v-title">Fahrzeug anlegen</h2><div class="hd-actions"><button type="button" class="btn btn-ghost-dark btn-sm" id="v-prev-toggle"><svg><use href="assets/img/icons.svg#i-search"/></svg>Vorschau</button><button type="button" class="x js-close" aria-label="Schließen">×</button></div></header>
       <div class="dlg-body">
         <div class="row">
           <label>Kategorie<select name="kategorie"><option>LKW</option><option>Baumaschine</option><option value="Industrie">Industrieanlage</option></select></label>
@@ -161,6 +161,17 @@
       </div>
       <footer><button type="button" class="btn btn-ghost-dark js-close">Abbrechen</button><button type="submit" class="btn btn-yellow" value="save">Speichern</button></footer>
     </form>
+    <aside class="v-preview" id="v-preview" hidden>
+      <div class="pv-bar">
+        <span class="pv-label">Live-Vorschau</span>
+        <div class="pv-seg" role="group" aria-label="Ansicht">
+          <button type="button" data-dev="phone" class="is-active">Handy</button>
+          <button type="button" data-dev="laptop">Laptop</button>
+        </div>
+      </div>
+      <div class="pv-wrap" id="pv-wrap"><iframe id="pv-frame" title="Vorschau der Anzeige" src="about:blank"></iframe></div>
+      <p class="pv-note">So sieht die Anzeige für Kunden aus. Änderungen erscheinen sofort.</p>
+    </aside>
   </dialog>
 
   <!-- Team-Formular -->

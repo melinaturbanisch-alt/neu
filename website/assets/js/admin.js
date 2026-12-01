@@ -112,6 +112,7 @@
     photos = v ? (v.bilder ? [...v.bilder] : v.bild ? [v.bild] : []) : [];
     drawThumbs();
     $("#v-dialog").showModal();
+    if (vDlg.classList.contains("with-preview")) setTimeout(() => { pvSize(); pvSend(); }, 50);
   }
 
   /* Anzeigentext aus Vorlage – kurz, einfache Sätze, Deutsch + Englisch */
@@ -162,7 +163,63 @@
     const i = r.de.indexOf("[bitte ergänzen");
     if (i > -1) vForm.beschreibung.setSelectionRange(i, r.de.indexOf("]", i) + 1);
     toast("Texte erstellt. Bitte die markierte Stelle ergänzen.");
+    pvSend();
   });
+  // Formular → Fahrzeugdaten (für Speichern und Vorschau)
+  function collect() {
+    const num = (n) => (vForm[n].value === "" ? null : +vForm[n].value);
+    return {
+      kategorie: vForm.kategorie.value, typ: vForm.typ.value.trim(), hersteller: vForm.hersteller.value.trim(), modell: vForm.modell.value.trim(),
+      titel: vForm.titel.value.trim(), ez: vForm.ez.value, ps: num("ps"), km: num("km"), stunden: num("stunden"),
+      getriebe: vForm.getriebe.value || null, kraftstoff: vForm.kraftstoff.value || null, euronorm: vForm.euronorm.value.trim() || null, achsen: num("achsen"),
+      kw: num("kw"), baujahr: num("baujahr"), radformel: vForm.radformel.value.trim(), federung: vForm.federung.value.trim(), fahrerhaus: vForm.fahrerhaus.value.trim(),
+      radstand: vForm.radstand.value.trim(), laderaum: vForm.laderaum.value.trim(), zgg_kg: num("zgg_kg"), leergewicht_kg: num("leergewicht_kg"), nutzlast_kg: num("nutzlast_kg"),
+      gewicht: num("zgg_kg") ? Math.round(num("zgg_kg") / 100) / 10 : null,
+      ausstattung: vForm.ausstattung.value.split("\n").map((x) => x.trim()).filter(Boolean),
+      preis_netto: num("preis_netto"), beschreibung: vForm.beschreibung.value.trim(), beschreibung_en: vForm.beschreibung_en.value.trim(), text: vForm.text.value.trim(), youtube: vForm.youtube.value.trim(), status: vForm.status.value,
+      bilder: photos, bild: photos[0] || "", beispiel: false,
+    };
+  }
+
+  /* Live-Vorschau */
+  const vDlg = $("#v-dialog"), pvWrap = $("#pv-wrap"), pvFrame = $("#pv-frame");
+  let pvDev = "phone", pvTimer = null;
+  function pvSize() {
+    if (!vDlg.classList.contains("with-preview")) return;
+    const W = pvDev === "phone" ? 390 : 1280, pad = 32;
+    const avail = pvWrap.clientWidth - pad, availH = pvWrap.clientHeight - pad;
+    const sc = Math.min(1, avail / W);
+    pvFrame.style.width = W + "px";
+    pvFrame.style.height = (pvDev === "phone" ? Math.min(844, availH / sc) : availH / sc) + "px";
+    pvFrame.style.transform = `scale(${sc})`;
+    pvFrame.style.left = Math.max(16, (pvWrap.clientWidth - W * sc) / 2) + "px";
+    pvWrap.classList.toggle("is-phone", pvDev === "phone");
+  }
+  function pvSend() {
+    if (!vDlg.classList.contains("with-preview") || !pvFrame.contentWindow) return;
+    const d = collect();
+    if (!d.hersteller) d.hersteller = "Hersteller";
+    pvFrame.contentWindow.postMessage({ type: "sanisa-vorschau", vehicle: { id: editId || "neu", ...d } }, location.origin);
+  }
+  const pvLater = () => { clearTimeout(pvTimer); pvTimer = setTimeout(pvSend, 250); };
+  function pvOpen(on) {
+    vDlg.classList.toggle("with-preview", on);
+    $("#v-preview").hidden = !on;
+    if (on) {
+      if (!pvFrame.src.includes("fahrzeug.html")) pvFrame.src = "fahrzeug.html?vorschau=1";
+      requestAnimationFrame(() => { pvSize(); pvSend(); });
+    }
+  }
+  $("#v-prev-toggle").addEventListener("click", () => pvOpen(!vDlg.classList.contains("with-preview")));
+  $$(".pv-seg button").forEach((b) => b.addEventListener("click", () => {
+    pvDev = b.dataset.dev; $$(".pv-seg button").forEach((x) => x.classList.toggle("is-active", x === b)); pvSize();
+  }));
+  window.addEventListener("message", (e) => { if (e.origin === location.origin && e.data && e.data.type === "sanisa-vorschau-bereit") pvSend(); });
+  window.addEventListener("resize", pvSize);
+  vForm.addEventListener("input", pvLater);
+  vForm.addEventListener("change", pvLater);
+  $("#v-photos").addEventListener("change", () => setTimeout(pvSend, 600));
+  $("#v-thumbs").addEventListener("click", () => setTimeout(pvSend, 50));
   $("#add-vehicle").addEventListener("click", () => openVehicle(null));
   $("#v-rows").addEventListener("click", (e) => {
     const tr = e.target.closest("tr[data-id]"); if (!tr) return;
@@ -174,18 +231,7 @@
   });
   vForm.addEventListener("submit", (e) => {
     if (!vForm.hersteller.value.trim()) { e.preventDefault(); vForm.hersteller.focus(); return; }
-    const num = (n) => (vForm[n].value === "" ? null : +vForm[n].value);
-    const data = {
-      kategorie: vForm.kategorie.value, typ: vForm.typ.value.trim(), hersteller: vForm.hersteller.value.trim(), modell: vForm.modell.value.trim(),
-      titel: vForm.titel.value.trim(), ez: vForm.ez.value, ps: num("ps"), km: num("km"), stunden: num("stunden"),
-      getriebe: vForm.getriebe.value || null, kraftstoff: vForm.kraftstoff.value || null, euronorm: vForm.euronorm.value.trim() || null, achsen: num("achsen"),
-      kw: num("kw"), baujahr: num("baujahr"), radformel: vForm.radformel.value.trim(), federung: vForm.federung.value.trim(), fahrerhaus: vForm.fahrerhaus.value.trim(),
-      radstand: vForm.radstand.value.trim(), laderaum: vForm.laderaum.value.trim(), zgg_kg: num("zgg_kg"), leergewicht_kg: num("leergewicht_kg"), nutzlast_kg: num("nutzlast_kg"),
-      gewicht: num("zgg_kg") ? Math.round(num("zgg_kg") / 100) / 10 : null,
-      ausstattung: vForm.ausstattung.value.split("\n").map((x) => x.trim()).filter(Boolean),
-      preis_netto: num("preis_netto"), beschreibung: vForm.beschreibung.value.trim(), beschreibung_en: vForm.beschreibung_en.value.trim(), text: vForm.text.value.trim(), youtube: vForm.youtube.value.trim(), status: vForm.status.value,
-      bilder: photos, bild: photos[0] || "", beispiel: false,
-    };
+    const data = collect();
     if (editId) Object.assign(vehicles.find((x) => x.id === editId), data);
     else vehicles.unshift({ id: "v" + Date.now(), datum: new Date().toISOString().slice(0, 10), ...data });
     if (save()) toast(editId ? "Änderungen gespeichert." : "Fahrzeug angelegt.");
