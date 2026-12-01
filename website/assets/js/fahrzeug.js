@@ -106,7 +106,7 @@
   }
   $$(".js-ask").forEach((b) => b.addEventListener("click", openAsk));
   $$(".js-ask-close").forEach((b) => b.addEventListener("click", closeAsk));
-  const fillMsg = () => { if (veh) form.nachricht.value = `${t("Ich interessiere mich für")}: ${vTitle(veh)}`; };
+  const fillMsg = () => { if (veh) form.nachricht.value = veh.status === "verkauft" ? `${t("Ich suche ein ähnliches Fahrzeug wie")}: ${vTitle(veh)}` : `${t("Ich interessiere mich für")}: ${vTitle(veh)}`; };
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     if (!form.telefon.value.trim() && !form.email.value.trim()) {
@@ -215,6 +215,21 @@
     }
     if (veh.beispiel) stage.insertAdjacentHTML("afterend", `<span class="vd-demo">${t("Beispiel")}</span>`);
 
+
+    // Status: reserviert / verkauft
+    $$(".vd-status, .vd-sold, .vd-stamp", root).forEach((el) => el.remove());
+    root.classList.toggle("is-sold", veh.status === "verkauft");
+    if (veh.status === "reserviert") {
+      $("#vd-tag").insertAdjacentHTML("afterend", `<span class="vd-dot">·</span><span class="vd-status">${t("Reserviert")}</span>`);
+      $(".vd-card").insertAdjacentHTML("afterbegin", `<div class="vd-sold is-res"><b>${t("Reserviert")}</b><p>${t("Dieses Fahrzeug ist zurzeit reserviert. Fragen Sie gern nach, ob es noch verfügbar ist.")}</p></div>`);
+    }
+    if (veh.status === "verkauft") {
+      stopAuto();
+      $(".vd-main").insertAdjacentHTML("beforeend", `<span class="vd-stamp">${t("Verkauft")}</span>`);
+      $(".vd-card").insertAdjacentHTML("afterbegin", `<div class="vd-sold"><b>${t("Leider schon verkauft")}</b><p>${t("Dieses Fahrzeug ist bereits verkauft. Gern finden wir ein ähnliches Fahrzeug für Sie.")}</p><a href="#vd-similar-wrap" class="btn btn-dark">${t("Ähnliche Fahrzeuge ansehen")}</a></div>`);
+      $$(".vd-ask").forEach((b) => (b.lastChild.textContent = t("Ähnliches Fahrzeug anfragen")));
+      if (!document.querySelector('meta[name="robots"]')) document.head.insertAdjacentHTML("beforeend", '<meta name="robots" content="noindex">');
+    }
     // Video unten neben der Beschreibung (klein) oder Hinweis auf den Kanal
     const vbox = $("#vd-video");
     if (vid) { vbox.innerHTML = ytButton(pics[1] || pics[0], true); wireYt(vbox); }
@@ -240,7 +255,8 @@
 
     renderLang();
 
-    const sim = all.filter((v) => v.id !== veh.id && v.kategorie === veh.kategorie).concat(all.filter((v) => v.id !== veh.id && v.kategorie !== veh.kategorie)).slice(0, 4);
+    const avail = all.filter((v) => v.status !== "verkauft" && v.id !== veh.id);
+    const sim = avail.filter((v) => v.kategorie === veh.kategorie).concat(avail.filter((v) => v.kategorie !== veh.kategorie)).slice(0, 4);
     $("#vd-similar").innerHTML = sim.map(card).join(""); $("#vd-similar-wrap").hidden = !sim.length;
   }
 
@@ -261,6 +277,6 @@
   }
   fetch("data/fahrzeuge.json", { cache: "no-store" })
     .then((r) => r.json())
-    .then((d) => { all = d.filter((v) => v.status !== "verkauft"); render(); })
+    .then((d) => { all = d; render(); })
     .catch(() => render());
 })();

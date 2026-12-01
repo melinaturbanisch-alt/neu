@@ -141,7 +141,7 @@ function card(v) {
     v.ps && `<span title="Leistung"><svg><use href="${SPRITE}#i-truck"/></svg><b>${v.ps}</b> <i>PS</i></span>`,
   ].filter(Boolean).join("");
   // Preise werden nicht angezeigt – alle Fahrzeuge „Preis auf Anfrage“
-  const price = `<span class="price"><b>Preis auf Anfrage</b></span>`;
+  const price = `<span class="price"><b>Preis auf Anfrage</b>${v.status === "reserviert" ? `<small class="res">Reserviert</small>` : ""}</span>`;
   const link = `fahrzeug.html?id=${encodeURIComponent(v.id || "")}`;
   return `
     <article class="vehicle">

@@ -40,7 +40,14 @@
       <div class="adm-toolbar">
         <label class="stock-search"><svg><use href="assets/img/icons.svg#i-search"/></svg><input type="search" id="v-search" placeholder="Suchen …"></label>
         <select id="v-filter"><option value="">Alle Kategorien</option><option>LKW</option><option>Baumaschine</option><option>Industrie</option></select>
+        <div class="st-seg" id="v-status" role="group" aria-label="Status">
+          <button type="button" data-st="bestand" class="is-active">Im Bestand <em></em></button>
+          <button type="button" data-st="reserviert">Reserviert <em></em></button>
+          <button type="button" data-st="verkauft">Verkauft <em></em></button>
+          <button type="button" data-st="alle">Alle <em></em></button>
+        </div>
       </div>
+      <p class="arch-note" id="arch-note" hidden>Verkaufte Fahrzeuge sind auf der Website nicht mehr sichtbar. Wer einen alten Link öffnet, sieht „Verkauft“ und ähnliche Fahrzeuge. Nach 12 Monaten im Archiv werden die Fotos automatisch bis auf das Titelbild entfernt, damit kein Speicherplatz verloren geht.</p>
       <div class="adm-table-wrap">
         <table class="adm-table">
           <thead><tr><th></th><th>Fahrzeug</th><th>Kategorie</th><th>EZ</th><th>km / Bh</th><th>Preis netto</th><th>Status</th><th></th></tr></thead>

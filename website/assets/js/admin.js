@@ -71,21 +71,43 @@
   const ezTxt = (ez) => { if (!ez) return "–"; const [y, m] = String(ez).split("-"); return m ? `${m}/${y}` : y; };
   const STATUS = { aktiv: "Aktiv", reserviert: "Reserviert", verkauft: "Verkauft" };
 
+  let stFilter = "bestand";
+  const stOk = (v, f) => { const st = v.status || "aktiv"; return f === "alle" || (f === "bestand" ? st !== "verkauft" : st === f); };
+  const dmy = (d) => (d ? d.split("-").reverse().join(".") : "");
   function renderVehicles() {
     const q = $("#v-search").value.trim().toLowerCase(), k = $("#v-filter").value;
-    const list = vehicles.filter((v) => (!k || v.kategorie === k) && (!q || (title(v) + " " + (v.typ || "")).toLowerCase().includes(q)));
+    const list = vehicles.filter((v) => stOk(v, stFilter) && (!k || v.kategorie === k) && (!q || (title(v) + " " + (v.typ || "")).toLowerCase().includes(q)));
     $("#v-count").textContent = vehicles.filter((v) => v.status !== "verkauft").length;
-    $("#v-rows").innerHTML = list.map((v) => `
-      <tr data-id="${esc(v.id)}">
+    $$("#v-status button").forEach((b) => { $("em", b).textContent = vehicles.filter((v) => stOk(v, b.dataset.st)).length; });
+    $("#arch-note").hidden = stFilter !== "verkauft";
+    $("#v-rows").innerHTML = list.map((v) => {
+      const sold = v.status === "verkauft";
+      return `
+      <tr data-id="${esc(v.id)}" class="${sold ? "is-sold" : ""}">
         <td><div class="v-thumb">${(v.bilder && v.bilder[0]) || v.bild ? `<img src="${esc((v.bilder && v.bilder[0]) || v.bild)}" alt="">` : ""}</div></td>
         <td><b>${esc(title(v))}</b><small>${esc(v.typ || "")}</small></td>
         <td>${esc(v.kategorie === "Industrie" ? "Industrieanlage" : v.kategorie)}</td>
         <td>${esc(ezTxt(v.ez))}</td>
         <td>${v.km != null ? nf.format(v.km) + " km" : v.stunden != null ? nf.format(v.stunden) + " Bh" : "–"}</td>
         <td>${v.preis_netto ? nf.format(v.preis_netto) + " €" : "<span class='muted'>auf Anfrage</span>"}</td>
-        <td><span class="pill pill-${esc(v.status || "aktiv")}">${STATUS[v.status || "aktiv"]}</span></td>
-        <td class="acts"><button class="js-edit">Bearbeiten</button><button class="js-del" title="Löschen">Löschen</button></td>
-      </tr>`).join("") || `<tr><td colspan="8" class="empty">Keine Fahrzeuge gefunden.</td></tr>`;
+        <td><span class="pill pill-${esc(v.status || "aktiv")}">${STATUS[v.status || "aktiv"]}</span>${sold && v.verkauft_am ? `<span class="sold-date">am ${esc(dmy(v.verkauft_am))}</span>` : ""}</td>
+        <td class="acts"><button class="js-edit">Bearbeiten</button><button class="js-copy" title="Neues Fahrzeug mit diesen Daten anlegen">Als Vorlage kopieren</button>${sold
+          ? '<button class="js-back" title="Wieder auf der Website zeigen">Wieder online</button>'
+          : '<button class="js-sell" title="Von der Website nehmen und ins Archiv legen">Verkauft</button>'}<button class="js-del" title="Endgültig löschen">Löschen</button></td>
+      </tr>`; }).join("") || `<tr><td colspan="8" class="empty">Keine Fahrzeuge gefunden.</td></tr>`;
+  }
+  $$("#v-status button").forEach((b) => b.addEventListener("click", () => {
+    stFilter = b.dataset.st; $$("#v-status button").forEach((x) => x.classList.toggle("is-active", x === b)); renderVehicles();
+  }));
+  // Archiv-Regel: nach 12 Monaten "verkauft" nur noch das Titelbild behalten
+  function tidyArchive() {
+    const limit = Date.now() - 365 * 864e5; let n = 0;
+    vehicles.forEach((v) => {
+      if (v.status === "verkauft" && v.verkauft_am && Date.parse(v.verkauft_am) < limit && v.bilder && v.bilder.length > 1) {
+        v.bilder = v.bilder.slice(0, 1); v.youtube = ""; n++;
+      }
+    });
+    if (n) save();
   }
   $("#v-search").addEventListener("input", renderVehicles);
   $("#v-filter").addEventListener("change", renderVehicles);
@@ -237,19 +259,40 @@
   vForm.addEventListener("change", pvLater);
   $("#v-photos").addEventListener("change", () => setTimeout(pvSend, 600));
   $("#v-thumbs").addEventListener("click", () => setTimeout(pvSend, 50));
+  const today = () => new Date().toISOString().slice(0, 10);
+  // Als Vorlage kopieren: Daten und Text übernehmen, Fahrzeug-Eigenes leeren
+  function copyVehicle(v) {
+    const d = { ...v };
+    ["id", "datum", "verkauft_am", "bilder", "bild", "youtube", "km", "stunden", "ez", "baujahr", "preis_netto"].forEach((k) => delete d[k]);
+    d.status = "aktiv"; d.beispiel = false;
+    openVehicle(null);
+    ["kategorie", "typ", "hersteller", "modell", "titel", "ps", "kw", "getriebe", "kraftstoff", "euronorm", "achsen", "radformel", "federung", "fahrerhaus",
+      "radstand", "laderaum", "zgg_kg", "leergewicht_kg", "nutzlast_kg", "text", "beschreibung", "beschreibung_en", "status"]
+      .forEach((n) => { if (vForm[n]) vForm[n].value = d[n] ?? ""; });
+    vForm.ausstattung.value = (d.ausstattung || []).join("\n");
+    $("#v-title").textContent = "Kopie anlegen";
+    toast("Kopie erstellt. Bitte Fotos, Erstzulassung und Kilometer/Stunden neu eintragen und den Text anpassen.");
+    if (typeof pvSend === "function") setTimeout(pvSend, 100);
+  }
   $("#add-vehicle").addEventListener("click", () => openVehicle(null));
   $("#v-rows").addEventListener("click", (e) => {
     const tr = e.target.closest("tr[data-id]"); if (!tr) return;
     const v = vehicles.find((x) => x.id === tr.dataset.id);
     if (e.target.closest(".js-edit")) openVehicle(v);
-    if (e.target.closest(".js-del") && confirm(`„${title(v)}“ wirklich löschen?`)) {
+    if (e.target.closest(".js-copy")) copyVehicle(v);
+    if (e.target.closest(".js-sell")) { v.status = "verkauft"; v.verkauft_am = today(); save(); renderVehicles(); toast("Als verkauft markiert. Das Fahrzeug liegt jetzt im Archiv."); }
+    if (e.target.closest(".js-back")) { v.status = "aktiv"; delete v.verkauft_am; save(); renderVehicles(); toast("Das Fahrzeug ist wieder auf der Website."); }
+    if (e.target.closest(".js-del") && confirm(`„${title(v)}“ endgültig löschen?\n\nTipp: Mit „Verkauft“ bleibt das Fahrzeug im Archiv und kann später als Vorlage dienen.`)) {
       vehicles = vehicles.filter((x) => x !== v); save(); renderVehicles(); toast("Fahrzeug gelöscht.");
     }
   });
   vForm.addEventListener("submit", (e) => {
     if (!vForm.hersteller.value.trim()) { e.preventDefault(); vForm.hersteller.focus(); return; }
     const data = collect();
-    if (editId) Object.assign(vehicles.find((x) => x.id === editId), data);
+    const prev = editId ? vehicles.find((x) => x.id === editId) : null;
+    if (data.status === "verkauft") data.verkauft_am = (prev && prev.verkauft_am) || today();
+    else if (prev) delete prev.verkauft_am;
+    if (editId) Object.assign(prev, data);
     else vehicles.unshift({ id: "v" + Date.now(), datum: new Date().toISOString().slice(0, 10), ...data });
     if (save()) toast(editId ? "Änderungen gespeichert." : "Fahrzeug angelegt.");
     renderVehicles();
@@ -386,6 +429,6 @@
   });
   if (location.hash === "#website") $('.adm-nav [data-view="website"]').click();
 
-  function renderAll() { renderVehicles(); renderRequests(); renderTeam(); renderSiteFields(); renderSiteMedia(); }
+  function renderAll() { tidyArchive(); renderVehicles(); renderRequests(); renderTeam(); renderSiteFields(); renderSiteMedia(); }
   Promise.all([load(), loadSiteDefaults()]).then(renderAll);
 })();
