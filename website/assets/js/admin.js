@@ -202,9 +202,11 @@
     pvFrame.contentWindow.postMessage({ type: "sanisa-vorschau", vehicle: { id: editId || "neu", ...d } }, location.origin);
   }
   const pvLater = () => { clearTimeout(pvTimer); pvTimer = setTimeout(pvSend, 250); };
+  const narrow = () => matchMedia("(max-width: 1100px)").matches;
   function pvOpen(on) {
     vDlg.classList.toggle("with-preview", on);
     $("#v-preview").hidden = !on;
+    if (narrow()) { const b = $("#pv-big"); b.setAttribute("aria-pressed", on); $("span", b).textContent = on ? "Schließen" : "Groß ansehen"; }
     if (on) {
       if (!pvFrame.src.includes("fahrzeug.html")) pvFrame.src = "fahrzeug.html?vorschau=1";
       requestAnimationFrame(() => { pvSize(); pvSend(); });
@@ -223,8 +225,12 @@
     $("span", b).textContent = on ? "Schließen" : "Groß ansehen";
     requestAnimationFrame(pvSize);
   }
-  $("#pv-big").addEventListener("click", () => pvBig(!$("#v-preview").classList.contains("is-big")));
-  vDlg.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#v-preview").classList.contains("is-big")) { e.preventDefault(); pvBig(false); } });
+  $("#pv-big").addEventListener("click", () => { if (narrow()) pvOpen(false); else pvBig(!$("#v-preview").classList.contains("is-big")); });
+  vDlg.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (narrow() && vDlg.classList.contains("with-preview")) { e.preventDefault(); pvOpen(false); }
+    else if ($("#v-preview").classList.contains("is-big")) { e.preventDefault(); pvBig(false); }
+  });
   vDlg.addEventListener("close", () => pvBig(false));
   window.addEventListener("resize", pvSize);
   vForm.addEventListener("input", pvLater);
