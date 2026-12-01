@@ -1298,3 +1298,15 @@ html.is-preview .vd-similar, html.is-preview .site-footer, html.is-preview .vd-s
   .vd-yt.is-small { aspect-ratio: 16 / 9; }
 }
 .no-pic .vd-zoom, .no-pic .vd-progress { display: none; }
+
+/* Fotos immer vollständig zeigen (SANISA-Logo im Bild nicht abschneiden) */
+.vehicle-media img { object-fit: contain; background: #e9e9ea; }
+.vehicle:hover .vehicle-media img { transform: none; filter: brightness(1.04); }
+.vehicle-media .tag { top: auto; bottom: 10px; left: 10px; }
+.vd-main { aspect-ratio: 4 / 3; max-height: none; background: #e9e9ea; }
+.vd-stage img { object-fit: contain; }
+.vd-thumb img { object-fit: contain; background: #e9e9ea; }
+.ask-img img { object-fit: contain; }
+.vd-demo { top: auto; bottom: 14px; left: 64px; }
+.one-pic .vd-demo { left: 14px; }
+@media (max-width: 720px) { .vehicle-media .tag { bottom: 6px; left: 6px; } }
