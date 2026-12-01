@@ -106,7 +106,7 @@
     $("#v-title").textContent = v ? "Fahrzeug bearbeiten" : "Fahrzeug anlegen";
     vForm.reset();
     const d = v || { kategorie: "LKW", status: "aktiv" };
-    ["kategorie", "typ", "hersteller", "modell", "titel", "ez", "ps", "kw", "baujahr", "km", "stunden", "getriebe", "kraftstoff", "euronorm", "achsen", "radformel", "federung", "fahrerhaus", "radstand", "laderaum", "zgg_kg", "leergewicht_kg", "nutzlast_kg", "preis_netto", "text", "beschreibung", "youtube", "status"].forEach((n) => { if (vForm[n]) vForm[n].value = d[n] ?? ""; });
+    ["kategorie", "typ", "hersteller", "modell", "titel", "ez", "ps", "kw", "baujahr", "km", "stunden", "getriebe", "kraftstoff", "euronorm", "achsen", "radformel", "federung", "fahrerhaus", "radstand", "laderaum", "zgg_kg", "leergewicht_kg", "nutzlast_kg", "preis_netto", "text", "beschreibung", "beschreibung_en", "youtube", "status"].forEach((n) => { if (vForm[n]) vForm[n].value = d[n] ?? ""; });
     vForm.ausstattung.value = (d.ausstattung || []).join("\n");
     if (!vForm.beschreibung.value && d.text) vForm.beschreibung.value = d.text;
     photos = v ? (v.bilder ? [...v.bilder] : v.bild ? [v.bild] : []) : [];
@@ -114,53 +114,54 @@
     $("#v-dialog").showModal();
   }
 
-  /* Anzeigentext aus Vorlage – feste Struktur für alle Fahrzeuge */
+  /* Anzeigentext aus Vorlage – kurz, einfache Sätze, Deutsch + Englisch */
+  const EN = { Automatik: "an automatic gearbox", Schaltgetriebe: "a manual gearbox", Fernverkehr: "long-haul", Nahverkehr: "short-haul",
+    Sattelzugmaschine: "tractor unit", Viehtransporter: "livestock truck", Kipper: "tipper", Abrollkipper: "hook lift truck", Koffer: "box truck",
+    Pritsche: "flatbed truck", Silo: "silo truck", Tankwagen: "tanker", Betonmischer: "concrete mixer", Kühlkoffer: "refrigerated truck",
+    Radlader: "wheel loader", Bagger: "excavator", Kettenbagger: "crawler excavator", Mobilbagger: "wheeled excavator", Minibagger: "mini excavator",
+    Dumper: "dumper", Planierraupe: "bulldozer", Siebanlage: "screening plant", Schredder: "shredder", Brecher: "crusher", Stapler: "forklift" };
+  const enFed = (x) => x.replace(/Luft/g, "air").replace(/Blatt/g, "leaf").replace(/Feder/g, "spring");
   function buildText() {
-    const f = (n) => (vForm[n] ? vForm[n].value.trim() : "");
+    const f = (k) => (vForm[k] ? vForm[k].value.trim() : "");
     const n = (k) => (f(k) === "" ? null : +f(k));
     const name = [f("hersteller"), f("modell")].filter(Boolean).join(" ") || "Fahrzeug";
     const typ = f("typ"), ez = f("ez"), jahr = n("baujahr") || (ez ? +ez.slice(0, 4) : null);
     const ezT = ez ? `${ez.slice(5, 7)}/${ez.slice(0, 4)}` : "";
-    const ps = n("ps"), kw = n("kw"), km = n("km"), bh = n("stunden");
-    const leistung = ps ? (kw ? `${kw} kW (${ps} PS)` : `${ps} PS`) : "";
-    const istMaschine = vForm.kategorie.value !== "LKW";
+    const ps = n("ps"), kw = n("kw"), km = n("km"), bh = n("stunden"), gt = f("getriebe");
+    const lkw = vForm.kategorie.value === "LKW";
+    const enNum = (x) => new Intl.NumberFormat("en-GB").format(x);
     const aus = f("ausstattung").split("\n").map((x) => x.trim()).filter(Boolean);
-    const L = [];
-    // Einleitung
-    let intro = `Zum Verkauf steht ${istMaschine ? "eine" : "ein"} ${name}${typ ? ` (${typ})` : ""}${jahr ? ` aus dem Jahr ${jahr}` : ""}.`;
-    if (leistung) intro += ` Der Motor leistet ${leistung}${f("getriebe") ? `, kombiniert mit ${f("getriebe") === "Automatik" ? "einem Automatikgetriebe" : "einem Schaltgetriebe"}` : ""}.`;
-    if (km != null) intro += ` Die Laufleistung beträgt ${nf.format(km)} km.`;
-    if (bh != null) intro += ` Bisher wurden ${nf.format(bh)} Betriebsstunden geleistet.`;
-    intro += " Das Fahrzeug steht bei uns in Butzbach und kann vor Ort besichtigt werden.";
-    L.push(intro, "");
-    // Eckdaten
-    const top = [
-      leistung && `${leistung}${f("getriebe") ? ` mit ${f("getriebe") === "Automatik" ? "Automatikgetriebe" : "Schaltgetriebe"}` : ""}`,
-      (f("euronorm") || ezT) && [f("euronorm"), ezT && `Erstzulassung ${ezT}`].filter(Boolean).join(", "),
-      km != null && `${nf.format(km)} km Laufleistung`, bh != null && `${nf.format(bh)} Betriebsstunden`,
-      f("federung") && `Federung ${f("federung")}`, ...aus,
-    ].filter(Boolean);
-    if (top.length) L.push("## Das Wichtigste auf einen Blick", ...top.map((x) => `- ${x}`), "");
-    // Aufbau und Maße
-    const mass = [
-      typ && `Aufbau: ${typ}`, f("laderaum") && `Laderaum: ${f("laderaum")} (L × B × H)`,
-      (f("radstand") || f("radformel")) && [f("radstand") && `Radstand ${f("radstand")}`, f("radformel") && `Radformel ${f("radformel")}`].filter(Boolean).join(", "),
-      n("zgg_kg") && `Zulässiges Gesamtgewicht ${nf.format(n("zgg_kg"))} kg`, n("leergewicht_kg") && `Leergewicht ${nf.format(n("leergewicht_kg"))} kg`,
-      n("nutzlast_kg") && `Nutzlast ${nf.format(n("nutzlast_kg"))} kg`, f("fahrerhaus") && `Fahrerhaus: ${f("fahrerhaus")}`,
-    ].filter(Boolean);
-    if (mass.length) L.push("## Aufbau und Maße", ...mass.map((x) => `- ${x}`), "");
-    L.push("## Geeignet für", "[Bitte ergänzen: Für wen ist das Fahrzeug ideal? z. B. Bauunternehmen, Landwirte, Speditionen, Abbruchfirmen]", "");
-    L.push("## Ihre Vorteile bei SANISA", "- Persönliche Beratung durch unser Team in Butzbach", "- Hilfe beim Export: Ausfuhrerklärung, Zollabwicklung und Kennzeichen", "- Ankauf Ihres gebrauchten Fahrzeugs möglich", "");
-    L.push("Angebot freibleibend und unverbindlich. Zwischenverkauf und Irrtümer vorbehalten.");
-    return L.join("\n");
+    const de = [], en = [];
+    // 1 Was ist es
+    de.push(`${name}${typ ? ` als ${typ}` : ""}.${jahr ? ` Baujahr ${jahr}` : ""}${ezT ? `, Erstzulassung ${ezT}` : ""}${jahr || ezT ? "." : ""}`);
+    en.push(`${name}${typ ? ` ${EN[typ] || typ}` : ""}.${jahr ? ` Year ${jahr}` : ""}${ezT ? `, first registration ${ezT}` : ""}${jahr || ezT ? "." : ""}`);
+    // 2 Technik
+    const d2 = [], e2 = [];
+    if (ps) { d2.push(`${lkw ? "Der LKW" : "Die Maschine"} hat ${ps} PS${kw ? ` (${kw} kW)` : ""}${gt ? ` und ${gt === "Automatik" ? "ein Automatikgetriebe" : "ein Schaltgetriebe"}` : ""}.`);
+              e2.push(`It has ${ps} hp${kw ? ` (${kw} kW)` : ""}${gt ? ` and ${EN[gt] || gt}` : ""}.`); }
+    if (km != null) { d2.push(`Laufleistung: ${nf.format(km)} km.`); e2.push(`Mileage: ${enNum(km)} km.`); }
+    if (bh != null) { d2.push(`Betriebsstunden: ${nf.format(bh)}.`); e2.push(`Operating hours: ${enNum(bh)}.`); }
+    if (f("federung")) { d2.push(`Federung: ${f("federung")}.`); e2.push(`Suspension: ${enFed(f("federung"))}.`); }
+    if (f("laderaum")) { d2.push(`Laderaum: ${f("laderaum")} (L × B × H).`); e2.push(`Load space: ${f("laderaum").replace(/,/g, ".")} (L × W × H).`); }
+    if (f("fahrerhaus")) { d2.push(`Fahrerhaus: ${f("fahrerhaus")}.`); e2.push(`Cab: ${EN[f("fahrerhaus")] || f("fahrerhaus")}.`); }
+    if (n("zgg_kg")) { d2.push(`Zulässiges Gesamtgewicht: ${nf.format(n("zgg_kg"))} kg.`); e2.push(`Gross vehicle weight: ${enNum(n("zgg_kg"))} kg.`); }
+    if (d2.length) { de.push(d2.join(" ")); en.push(e2.join(" ")); }
+    // 3 Ausstattung + Zielgruppe
+    de.push(`${aus.length ? `Ausstattung: ${aus.join(", ")}. ` : ""}Gut geeignet für [bitte ergänzen, z. B. Bauunternehmen, Landwirte, Speditionen].`);
+    en.push(`${aus.length ? "Equipment: see list above. " : ""}Well suited for [please add, e.g. construction companies, farmers, hauliers].`);
+    // 4 Standort + Export
+    de.push(`${lkw ? "Der LKW" : "Die Maschine"} steht bei uns in Butzbach und kann besichtigt werden. Export ist möglich: Wir helfen bei Ausfuhrerklärung, Zoll und Kennzeichen.`);
+    en.push(`The ${lkw ? "truck" : "machine"} is at our yard in Butzbach, Germany, and can be viewed. Export is possible: we help with the export declaration, customs and number plates.`);
+    return { de: de.join("\n\n"), en: en.join("\n\n") };
   }
   $("#v-tpl").addEventListener("click", () => {
-    if (vForm.beschreibung.value.trim() && !confirm("Den vorhandenen Text durch die Vorlage ersetzen?")) return;
-    vForm.beschreibung.value = buildText();
+    if ((vForm.beschreibung.value.trim() || vForm.beschreibung_en.value.trim()) && !confirm("Die vorhandenen Texte durch die Vorlage ersetzen?")) return;
+    const r = buildText();
+    vForm.beschreibung.value = r.de; vForm.beschreibung_en.value = r.en;
     vForm.beschreibung.focus();
-    const i = vForm.beschreibung.value.indexOf("[Bitte ergänzen");
-    if (i > -1) vForm.beschreibung.setSelectionRange(i, vForm.beschreibung.value.indexOf("]", i) + 1);
-    toast("Text erstellt. Bitte den markierten Teil ergänzen.");
+    const i = r.de.indexOf("[bitte ergänzen");
+    if (i > -1) vForm.beschreibung.setSelectionRange(i, r.de.indexOf("]", i) + 1);
+    toast("Texte erstellt. Bitte die markierte Stelle ergänzen.");
   });
   $("#add-vehicle").addEventListener("click", () => openVehicle(null));
   $("#v-rows").addEventListener("click", (e) => {
@@ -182,7 +183,7 @@
       radstand: vForm.radstand.value.trim(), laderaum: vForm.laderaum.value.trim(), zgg_kg: num("zgg_kg"), leergewicht_kg: num("leergewicht_kg"), nutzlast_kg: num("nutzlast_kg"),
       gewicht: num("zgg_kg") ? Math.round(num("zgg_kg") / 100) / 10 : null,
       ausstattung: vForm.ausstattung.value.split("\n").map((x) => x.trim()).filter(Boolean),
-      preis_netto: num("preis_netto"), beschreibung: vForm.beschreibung.value.trim(), text: vForm.text.value.trim(), youtube: vForm.youtube.value.trim(), status: vForm.status.value,
+      preis_netto: num("preis_netto"), beschreibung: vForm.beschreibung.value.trim(), beschreibung_en: vForm.beschreibung_en.value.trim(), text: vForm.text.value.trim(), youtube: vForm.youtube.value.trim(), status: vForm.status.value,
       bilder: photos, bild: photos[0] || "", beispiel: false,
     };
     if (editId) Object.assign(vehicles.find((x) => x.id === editId), data);

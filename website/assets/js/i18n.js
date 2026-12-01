@@ -67,6 +67,7 @@
     document.querySelectorAll(".lang-code").forEach((el) => (el.innerHTML = LANGS[code].flag));
     document.querySelectorAll(".lang-btn").forEach((el) => el.setAttribute("title", LANGS[code].name));
     document.querySelectorAll(".lang-menu button").forEach((b) => b.setAttribute("aria-current", b.dataset.lang === code));
+    document.dispatchEvent(new CustomEvent("sanisa:lang", { detail: code }));
   }
 
   function initialLang() {

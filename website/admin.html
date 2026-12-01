@@ -143,8 +143,9 @@
             <span class="up-label">Anzeigentext für die Website</span>
             <button type="button" class="btn btn-dark btn-sm" id="v-tpl">Text aus Vorlage erstellen</button>
           </div>
-          <p class="tpl-hint">Erst die Daten oben ausfüllen, dann auf den Knopf drücken. Der Text entsteht nach unserer festen Struktur und kann danach frei angepasst werden. Bitte nicht den mobile.de-Text hineinkopieren, damit Google keinen doppelten Inhalt findet.<br><b>## </b> am Zeilenanfang = Zwischenüberschrift, <b>- </b> = Aufzählungspunkt.</p>
-          <textarea name="beschreibung" rows="14" placeholder="Hier entsteht der Anzeigentext …"></textarea>
+          <p class="tpl-hint">Erst die Daten oben ausfüllen, dann auf den Knopf drücken. Es entsteht ein kurzer Text in einfachen Sätzen, auf Deutsch und Englisch. Nur die markierte Stelle „Gut geeignet für“ von Hand ergänzen. Bitte nicht den mobile.de-Text hineinkopieren (doppelter Inhalt bei Google).</p>
+          <label>Deutsch<textarea name="beschreibung" rows="8" placeholder="Hier entsteht der deutsche Text …"></textarea></label>
+          <label>Englisch<textarea name="beschreibung_en" rows="8" placeholder="English text …"></textarea></label>
         </div>
         <input type="hidden" name="text">
         <label><span>YouTube-Video <em class="opt">(Link aus YouTube kopieren, optional)</em></span><input name="youtube" type="url" placeholder="https://www.youtube.com/watch?v=…"></label>

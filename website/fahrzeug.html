@@ -33,7 +33,11 @@
 <main class="vd" id="vd-root">
   <section class="vd-top">
     <div class="wrap">
-      <nav class="vd-crumbs" aria-label="Brotkrumen"><a href="fahrzeuge.html"><svg><use href="assets/img/icons.svg#i-arrow"/></svg>Alle Fahrzeuge</a></nav>
+      <header class="vd-head">
+        <p class="vd-kicker"><span id="vd-tag"></span><span class="vd-dot">·</span><a class="maps-link" href="https://www.google.com/maps/search/?api=1&amp;query=SANISA+GmbH+Otto-Hahn-Stra%C3%9Fe+13+35510+Butzbach" target="_blank" rel="noopener">Butzbach</a></p>
+        <h1 class="vd-name"><span class="vd-brand" id="vd-brand" data-no-i18n></span><span class="vd-model" id="vd-model" data-no-i18n></span></h1>
+      </header>
+
       <div class="vd-grid">
         <div class="vd-gallery">
           <div class="vd-main">
@@ -48,35 +52,46 @@
 
         <aside class="vd-info">
           <div class="vd-card">
-            <span class="tag" id="vd-tag"></span>
-            <h1 id="vd-title">Fahrzeug</h1>
-            <a class="loc maps-link" href="https://www.google.com/maps/search/?api=1&amp;query=SANISA+GmbH+Otto-Hahn-Stra%C3%9Fe+13+35510+Butzbach" target="_blank" rel="noopener"><svg><use href="assets/img/icons.svg#i-pin"/></svg>Standort Butzbach</a>
-            <div class="vd-keys" id="vd-keys"></div>
+            <ul class="vd-facts" id="vd-facts"></ul>
             <div class="vd-price"><span>Preis</span><b>Auf Anfrage</b></div>
             <button type="button" class="btn btn-yellow vd-ask js-ask"><svg><use href="assets/img/icons.svg#i-mail"/></svg>Jetzt anfragen</button>
             <div class="vd-quick">
               <a class="btn btn-ghost-dark" href="tel:+491773214225"><svg><use href="assets/img/icons.svg#i-phone"/></svg>Anrufen</a>
               <a class="btn btn-wa js-wa" href="https://wa.me/4960339285448" target="_blank" rel="noopener"><svg><use href="assets/img/icons.svg#i-whatsapp"/></svg>WhatsApp</a>
             </div>
-            <p class="vd-note"><svg><use href="assets/img/icons.svg#i-check"/></svg>Persönliche Beratung und Hilfe beim Export</p>
+            <ul class="vd-trust">
+              <li><svg><use href="assets/img/icons.svg#i-check"/></svg>Persönliche Beratung</li>
+              <li><svg><use href="assets/img/icons.svg#i-check"/></svg>Hilfe bei Export, Zoll und Kennzeichen</li>
+            </ul>
           </div>
         </aside>
       </div>
     </div>
   </section>
 
-  <section class="section white vd-details">
-    <div class="wrap vd-cols">
-      <div>
-        <h2 class="vd-h">Technische Daten</h2>
-        <dl class="vd-specs" id="vd-specs"></dl>
+  <section class="section white vd-body">
+    <div class="wrap vd-narrow">
+      <h2 class="vd-h">Auf einen Blick</h2>
+      <div class="vd-tiles" id="vd-tiles"></div>
+
+      <div id="vd-aus-wrap" hidden>
+        <h2 class="vd-h">Ausstattung</h2>
+        <ul class="vd-chips" id="vd-aus"></ul>
       </div>
-      <div>
-        <h2 class="vd-h">Beschreibung</h2>
-        <div class="vd-text" id="vd-text"></div>
+
+      <h2 class="vd-h">Beschreibung</h2>
+      <div class="vd-text" id="vd-text" data-no-i18n></div>
+
+      <div id="vd-video-wrap">
         <h2 class="vd-h">Video</h2>
         <div id="vd-video"></div>
       </div>
+
+      <details class="vd-all">
+        <summary>Alle technischen Daten</summary>
+        <dl class="vd-specs" id="vd-specs"></dl>
+      </details>
+      <p class="vd-legal">Angebot freibleibend und unverbindlich. Zwischenverkauf und Irrtümer vorbehalten.</p>
     </div>
   </section>
 
@@ -99,7 +114,7 @@
     <div class="ask-back js-ask-close"></div>
     <div class="ask-panel" role="dialog" aria-modal="true" aria-labelledby="ask-h">
       <button type="button" class="ask-x js-ask-close" aria-label="Schließen">×</button>
-      <div class="ask-veh"><div class="ask-img" id="ask-img"></div><div><small>Ihre Anfrage zu</small><b id="ask-title"></b></div></div>
+      <div class="ask-veh"><div class="ask-img" id="ask-img"></div><div><small>Ihre Anfrage zu</small><b id="ask-title" data-no-i18n></b></div></div>
       <form class="ask-form" id="ask-form" novalidate>
         <h3 id="ask-h">Wie können wir helfen?</h3>
         <div class="ask-chips">

@@ -1195,3 +1195,66 @@ body.no-scroll { overflow: hidden; }
 @media (max-width: 600px) { .vd-aus { grid-template-columns: 1fr; } }
 .vd-gallery, .vd-info, .vd-cols > div { min-width: 0; }
 .vd-specs dd { white-space: nowrap; }
+
+/* ===== Detailseite v2: Name oben, Fotos kleiner, ruhiger Inhalt ===== */
+.vd-top { padding: 36px 0 56px; }
+.vd-head { margin-bottom: 26px; }
+.vd-kicker { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: .78rem; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.vd-kicker::before { content: ""; width: 34px; height: 2px; background: var(--yellow); }
+.vd-kicker a { color: inherit; text-decoration: none; }
+.vd-kicker a:hover { color: var(--ink); }
+.vd-dot { opacity: .5; }
+.vd-name { margin: 0; line-height: 1; }
+.vd-brand { display: block; font: 400 clamp(2.6rem, 6.4vw, 5rem)/1 "Chonburi", Georgia, serif; letter-spacing: .02em; text-transform: uppercase; color: var(--ink); }
+.vd-model { display: block; margin-top: 10px; font: 700 clamp(1.1rem, 2.2vw, 1.55rem)/1.25 var(--head); color: #4a4a50; }
+
+.vd-grid { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 36px; }
+.vd-main { aspect-ratio: 16 / 11; max-height: 470px; }
+.vd-thumb { width: 78px; }
+.vd-info { top: 112px; }
+.vd-card { padding: 24px 26px; }
+.vd-facts { list-style: none; margin: 0 0 6px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.vd-facts li { background: var(--bg); border-radius: 10px; padding: 12px 10px; text-align: center; }
+.vd-facts span { display: block; font-size: .7rem; letter-spacing: .04em; color: var(--muted); }
+.vd-facts b { display: block; margin-top: 2px; font-size: 1rem; color: var(--ink); white-space: nowrap; }
+.vd-price { margin: 14px 0 18px; }
+.vd-trust { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 6px; }
+.vd-trust li { display: flex; gap: 8px; align-items: center; font-size: .86rem; color: var(--muted); }
+.vd-trust svg { width: 16px; height: 16px; color: #1fb957; flex: none; }
+
+.vd-narrow { max-width: 880px; }
+.vd-body .vd-h { margin: 44px 0 16px; }
+.vd-body .vd-h:first-child { margin-top: 0; }
+.vd-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.vd-tile { border: 1px solid #ececef; border-radius: 12px; padding: 16px; display: grid; gap: 4px; }
+.vd-tile svg { width: 22px; height: 22px; color: var(--ink); background: var(--yellow-soft); border-radius: 50%; padding: 6px; box-sizing: content-box; margin-bottom: 6px; }
+.vd-tile span { font-size: .78rem; color: var(--muted); }
+.vd-tile b { font-size: 1rem; color: var(--ink); }
+.vd-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.vd-chips li { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 999px; background: var(--bg); font-size: .9rem; color: var(--ink); }
+.vd-chips svg { width: 15px; height: 15px; color: #1fb957; }
+.vd-text { font-size: 1.02rem; line-height: 1.75; color: #3a3a40; }
+.vd-text p { margin: 0 0 14px; }
+.vd-all { margin-top: 44px; border-top: 1px solid #ececef; border-bottom: 1px solid #ececef; }
+.vd-all summary { cursor: pointer; list-style: none; padding: 18px 0; font: 800 1rem var(--head); text-transform: uppercase; letter-spacing: .03em; color: var(--ink); display: flex; justify-content: space-between; align-items: center; }
+.vd-all summary::-webkit-details-marker { display: none; }
+.vd-all summary::after { content: "+"; width: 30px; height: 30px; border-radius: 50%; background: var(--yellow); display: grid; place-items: center; font-size: 1.2rem; font-weight: 500; transition: transform .25s; }
+.vd-all[open] summary::after { transform: rotate(45deg); }
+.vd-all .vd-specs { padding-bottom: 16px; }
+.vd-legal { margin: 18px 0 0; font-size: .78rem; color: var(--muted); }
+
+@media (max-width: 960px) {
+  .vd-grid { grid-template-columns: minmax(0, 1fr); }
+  .vd-main { max-height: none; }
+  .vd-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .vd-top { padding: 22px 0 32px; }
+  .vd-head { margin-bottom: 16px; }
+  .vd-main { aspect-ratio: 4 / 3; }
+  .vd-facts b { font-size: .92rem; }
+  .vd-body .vd-h { margin-top: 34px; }
+  .vd-tile { padding: 12px; }
+}
+#vd-aus-wrap > .vd-h:first-child, #vd-video-wrap > .vd-h:first-child { margin-top: 44px; }
+@media (max-width: 600px) { #vd-aus-wrap > .vd-h:first-child, #vd-video-wrap > .vd-h:first-child { margin-top: 34px; } }

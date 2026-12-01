@@ -20,17 +20,16 @@ Mitarbeiterbereich → **Fahrzeug anlegen**
 ## 3. Video (optional)
 Video auf YouTube hochladen, auf **Teilen** tippen, Link kopieren und ins Feld **YouTube-Video** einfügen.
 
-## 4. Anzeigentext
-Auf **„Text aus Vorlage erstellen“** drücken. Der Text entsteht immer in derselben Struktur:
+## 4. Anzeigentext (Deutsch und Englisch)
+Auf **„Text aus Vorlage erstellen“** drücken. Es entstehen zwei kurze Texte in **einfachen Sätzen**, damit auch Kunden mit wenig Deutsch sie verstehen:
 
-1. **Einleitung** (2–4 Sätze): Was ist es, für wen, was macht es besonders
-2. **Das Wichtigste auf einen Blick** (Aufzählung)
-3. **Aufbau und Maße** (Aufzählung)
-4. **Geeignet für**: *von Hand ergänzen* (z. B. Bauunternehmen, Landwirte, Speditionen)
-5. **Ihre Vorteile bei SANISA** (fester Block)
-6. Rechtlicher Hinweis (fester Satz)
+1. Was ist es (Hersteller, Modell, Aufbau, Baujahr)
+2. Technik in kurzen Sätzen (PS, Getriebe, km/Stunden, Federung, Maße)
+3. Ausstattung + **„Gut geeignet für …“**: *diese Stelle von Hand ergänzen*, auf Deutsch und Englisch
+4. Standort Butzbach + Export-Hilfe
 
-Danach den Text kurz lesen und gern mit eigenen Worten verbessern.
+Kurz halten: Die Daten stehen auf der Seite ohnehin übersichtlich in Kacheln, der Text soll nur das Wichtigste in Worten sagen.
+Auf der englischen Seite erscheint automatisch der englische Text, die Ausstattung wird für gängige Begriffe automatisch übersetzt.
 
 ## Wichtig für Google
 - **Nicht den mobile.de-Text kopieren.** Website-Text und mobile.de-Text müssen sich unterscheiden, sonst wertet Google die Seite als doppelten Inhalt ab. Die Vorlage erzeugt automatisch einen eigenen Text.
