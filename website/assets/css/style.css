@@ -1310,3 +1310,4 @@ html.is-preview .vd-similar, html.is-preview .site-footer, html.is-preview .vd-s
 .vd-demo { top: auto; bottom: 14px; left: 64px; }
 .one-pic .vd-demo { left: 14px; }
 @media (max-width: 720px) { .vehicle-media .tag { bottom: 6px; left: 6px; } }
+.vd-progress { display: none !important; }
