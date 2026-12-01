@@ -215,6 +215,17 @@
     pvDev = b.dataset.dev; $$(".pv-seg button").forEach((x) => x.classList.toggle("is-active", x === b)); pvSize();
   }));
   window.addEventListener("message", (e) => { if (e.origin === location.origin && e.data && e.data.type === "sanisa-vorschau-bereit") pvSend(); });
+  // Vorschau groß über den ganzen Bildschirm
+  function pvBig(on) {
+    const pane = $("#v-preview"), b = $("#pv-big");
+    pane.classList.toggle("is-big", on);
+    b.setAttribute("aria-pressed", on);
+    $("span", b).textContent = on ? "Schließen" : "Groß ansehen";
+    requestAnimationFrame(pvSize);
+  }
+  $("#pv-big").addEventListener("click", () => pvBig(!$("#v-preview").classList.contains("is-big")));
+  vDlg.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#v-preview").classList.contains("is-big")) { e.preventDefault(); pvBig(false); } });
+  vDlg.addEventListener("close", () => pvBig(false));
   window.addEventListener("resize", pvSize);
   vForm.addEventListener("input", pvLater);
   vForm.addEventListener("change", pvLater);
