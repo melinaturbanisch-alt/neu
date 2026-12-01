@@ -1034,3 +1034,8 @@ a.loc:hover { color: var(--ink); }
 .immo-inner:hover .immo-arrow { transform: translateX(6px); }
 .immo-inner:hover .immo-script { color: #000; text-decoration: underline; text-decoration-color: var(--yellow); text-decoration-thickness: 2px; text-underline-offset: 8px; }
 @media (max-width: 600px) { .immo-bg { font-size: 6vw; } }
+@media (max-width: 700px) { .stage-text h1 span:nth-child(2) { white-space: normal; } }
+
+/* Team zentriert */
+.member { text-align: center; }
+.member .contact { justify-items: center; }
