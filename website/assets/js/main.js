@@ -135,7 +135,8 @@ function card(v) {
     ? `<img src="${esc(v.bild)}" alt="${esc(title)}" loading="lazy">`
     : `<svg aria-hidden="true"><use href="${SPRITE}#${icon}"/></svg>`;
   const specs = [
-    v.ez && `<span title="Erstzulassung"><svg><use href="${SPRITE}#i-calendar"/></svg>EZ <b>${esc(ezText(v.ez))}</b></span>`,
+    v.ez ? `<span title="Erstzulassung"><svg><use href="${SPRITE}#i-calendar"/></svg>EZ <b>${esc(ezText(v.ez))}</b></span>`
+      : v.baujahr && `<span title="Baujahr"><svg><use href="${SPRITE}#i-calendar"/></svg>Bj. <b>${esc(v.baujahr)}</b></span>`,
     v.km != null && `<span title="Kilometerstand"><svg><use href="${SPRITE}#i-gauge"/></svg><b>${fmt.format(v.km)}</b> <i>km</i></span>`,
     v.stunden != null && `<span title="Betriebsstunden"><svg><use href="${SPRITE}#i-gauge"/></svg><b>${fmt.format(v.stunden)}</b> <i>Bh</i></span>`,
     v.ps && `<span title="Leistung"><svg><use href="${SPRITE}#i-truck"/></svg><b>${v.ps}</b> <i>PS</i></span>`,
@@ -180,7 +181,8 @@ function matches(v, skip) {
   if (F.preisBis && (!pr || pr > +F.preisBis)) return false;
   if (F.km && (v.km == null || v.km > +F.km)) return false;
   if (F.stunden && (v.stunden == null || v.stunden > +F.stunden)) return false;
-  if (F.ezVon && (!year(v.ez) || year(v.ez) < +F.ezVon)) return false;
+  const yr = year(v.ez) || +v.baujahr || null;
+  if (F.ezVon && (!yr || yr < +F.ezVon)) return false;
   if (F.psVon && (!v.ps || v.ps < +F.psVon)) return false;
   if (F.gewVon && (!v.gewicht || v.gewicht < +F.gewVon)) return false;
   if (F.gewBis && (!v.gewicht || v.gewicht > +F.gewBis)) return false;
@@ -193,7 +195,7 @@ const SORT = {
   preis_auf: (a, b) => (a.preis_netto || 1e12) - (b.preis_netto || 1e12),
   preis_ab: (a, b) => (b.preis_netto || 0) - (a.preis_netto || 0),
   km_auf: (a, b) => (a.km ?? 1e12) - (b.km ?? 1e12),
-  ez_neu: (a, b) => String(b.ez || "").localeCompare(String(a.ez || "")),
+  ez_neu: (a, b) => String(b.ez || b.baujahr || "").localeCompare(String(a.ez || a.baujahr || "")),
 };
 
 function checkList(box, values, selected, counts, label, name) {

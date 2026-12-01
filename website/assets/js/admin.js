@@ -128,8 +128,9 @@
     $("#v-title").textContent = v ? "Fahrzeug bearbeiten" : "Fahrzeug anlegen";
     vForm.reset();
     const d = v || { kategorie: "LKW", status: "aktiv" };
-    ["kategorie", "typ", "hersteller", "modell", "titel", "ez", "ps", "kw", "baujahr", "km", "stunden", "getriebe", "kraftstoff", "euronorm", "achsen", "radformel", "federung", "fahrerhaus", "radstand", "laderaum", "zgg_kg", "leergewicht_kg", "nutzlast_kg", "preis_netto", "text", "beschreibung", "beschreibung_en", "youtube", "status"].forEach((n) => { if (vForm[n]) vForm[n].value = d[n] ?? ""; });
+    ["kategorie", "typ", "hersteller", "modell", "titel", "ez", "ps", "kw", "baujahr", "km", "stunden", "getriebe", "kraftstoff", "euronorm", "achsen", "radformel", "federung", "fahrerhaus", "radstand", "laderaum", "zgg_kg", "leergewicht_kg", "nutzlast_kg", "einsatzgewicht_kg", "preis_netto", "text", "beschreibung", "beschreibung_en", "youtube", "status"].forEach((n) => { if (vForm[n]) vForm[n].value = d[n] ?? ""; });
     vForm.ausstattung.value = (d.ausstattung || []).join("\n");
+    vForm.extra.value = (d.extra || []).map((x) => `${x[0]}: ${x[1]}`).join("\n");
     if (!vForm.beschreibung.value && d.text) vForm.beschreibung.value = d.text;
     photos = v ? (v.bilder ? [...v.bilder] : v.bild ? [v.bild] : []) : [];
     drawThumbs();
@@ -196,7 +197,9 @@
       getriebe: vForm.getriebe.value || null, kraftstoff: vForm.kraftstoff.value || null, euronorm: vForm.euronorm.value.trim() || null, achsen: num("achsen"),
       kw: num("kw"), baujahr: num("baujahr"), radformel: vForm.radformel.value.trim(), federung: vForm.federung.value.trim(), fahrerhaus: vForm.fahrerhaus.value.trim(),
       radstand: vForm.radstand.value.trim(), laderaum: vForm.laderaum.value.trim(), zgg_kg: num("zgg_kg"), leergewicht_kg: num("leergewicht_kg"), nutzlast_kg: num("nutzlast_kg"),
-      gewicht: num("zgg_kg") ? Math.round(num("zgg_kg") / 100) / 10 : null,
+      einsatzgewicht_kg: num("einsatzgewicht_kg"),
+      gewicht: (num("zgg_kg") || num("einsatzgewicht_kg")) ? Math.round((num("zgg_kg") || num("einsatzgewicht_kg")) / 100) / 10 : null,
+      extra: vForm.extra.value.split("\n").map((l) => { const i = l.indexOf(":"); return i > 0 ? [l.slice(0, i).trim(), l.slice(i + 1).trim()] : null; }).filter((x) => x && x[0] && x[1]),
       ausstattung: vForm.ausstattung.value.split("\n").map((x) => x.trim()).filter(Boolean),
       preis_netto: num("preis_netto"), beschreibung: vForm.beschreibung.value.trim(), beschreibung_en: vForm.beschreibung_en.value.trim(), text: vForm.text.value.trim(), youtube: vForm.youtube.value.trim(), status: vForm.status.value,
       bilder: photos, bild: photos[0] || "", beispiel: false,
@@ -267,9 +270,10 @@
     d.status = "aktiv"; d.beispiel = false;
     openVehicle(null);
     ["kategorie", "typ", "hersteller", "modell", "titel", "ps", "kw", "getriebe", "kraftstoff", "euronorm", "achsen", "radformel", "federung", "fahrerhaus",
-      "radstand", "laderaum", "zgg_kg", "leergewicht_kg", "nutzlast_kg", "text", "beschreibung", "beschreibung_en", "status"]
+      "radstand", "laderaum", "zgg_kg", "leergewicht_kg", "nutzlast_kg", "einsatzgewicht_kg", "text", "beschreibung", "beschreibung_en", "status"]
       .forEach((n) => { if (vForm[n]) vForm[n].value = d[n] ?? ""; });
     vForm.ausstattung.value = (d.ausstattung || []).join("\n");
+    vForm.extra.value = (d.extra || []).map((x) => `${x[0]}: ${x[1]}`).join("\n");
     $("#v-title").textContent = "Kopie anlegen";
     toast("Kopie erstellt. Bitte Fotos, Erstzulassung und Kilometer/Stunden neu eintragen und den Text anpassen.");
     if (typeof pvSend === "function") setTimeout(pvSend, 100);

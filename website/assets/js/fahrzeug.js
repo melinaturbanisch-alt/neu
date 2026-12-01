@@ -129,19 +129,26 @@
     const leistung = veh.ps ? (veh.kw ? `${veh.kw} kW (${veh.ps} PS)` : `${veh.ps} PS`) : "";
     const kg = (n) => (n ? `${fmt.format(n)} kg` : "");
 
+    const extra = (veh.extra || []).filter((x) => x && x[0] && x[1]);
+    const lkw = veh.kategorie === "LKW";
+    const gewLabel = lkw ? t("Zul. Gesamtgewicht") : t("Einsatzgewicht");
+    const gewVal = veh.zgg_kg ? kg(veh.zgg_kg) : veh.einsatzgewicht_kg ? kg(veh.einsatzgewicht_kg) : veh.gewicht ? `${fmt.format(veh.gewicht)} t` : "";
     $("#vd-facts").innerHTML = [
-      veh.ez && [t("Erstzulassung"), ezText(veh.ez)], kmT && [t("Kilometer"), kmT], bhT && [t("Betriebsstunden"), bhT], veh.ps && [t("Leistung"), `${veh.ps} PS`],
+      veh.ez ? [t("Erstzulassung"), ezText(veh.ez)] : veh.baujahr && [t("Baujahr"), veh.baujahr],
+      kmT && [t("Kilometer"), kmT], bhT && [t("Betriebsstunden"), bhT], veh.ps && [t("Leistung"), `${veh.ps} PS`],
+      extra[0] && [t(extra[0][0]), extra[0][1]], gewVal && [gewLabel, gewVal],
     ].filter(Boolean).slice(0, 3).map(([l, v]) => `<li><span>${esc(l)}</span><b>${esc(v)}</b></li>`).join("");
 
     const tiles = [
-      veh.ez && ["i-calendar", t("Erstzulassung"), ezText(veh.ez)],
+      veh.ez ? ["i-calendar", t("Erstzulassung"), ezText(veh.ez)] : veh.baujahr && ["i-calendar", t("Baujahr"), veh.baujahr],
       kmT && ["i-gauge", t("Kilometer"), kmT], bhT && ["i-gauge", t("Betriebsstunden"), bhT],
       leistung && ["i-truck", t("Leistung"), leistung],
       veh.getriebe && ["i-wrench", t("Getriebe"), t(veh.getriebe)],
       veh.kraftstoff && ["i-flag", t("Kraftstoff"), t(veh.kraftstoff)],
       veh.euronorm && ["i-globe", t("Schadstoffklasse"), veh.euronorm],
       (veh.achsen || veh.radformel) && ["i-truck", t("Achsen"), [veh.achsen, veh.radformel && `(${veh.radformel})`].filter(Boolean).join(" ")],
-      (veh.zgg_kg || veh.gewicht) && ["i-doc", t("Zul. Gesamtgewicht"), veh.zgg_kg ? kg(veh.zgg_kg) : `${fmt.format(veh.gewicht)} t`],
+      gewVal && ["i-doc", gewLabel, gewVal],
+      ...extra.map((x) => ["i-check", t(x[0]), x[1]]),
     ].filter(Boolean).slice(0, 8);
     $("#vd-tiles").innerHTML = tiles.map(([ic, l, v]) => `<div class="vd-tile"><svg><use href="${SPRITE}#${ic}"/></svg><span>${esc(l)}</span><b>${esc(v)}</b></div>`).join("");
 
@@ -160,8 +167,9 @@
       [t("Getriebe"), veh.getriebe && t(veh.getriebe)], [t("Kraftstoff"), veh.kraftstoff && t(veh.kraftstoff)], [t("Schadstoffklasse"), veh.euronorm],
       [t("Achsen"), veh.achsen], [t("Radformel"), veh.radformel], [t("Federung"), veh.federung], [t("Fahrerhaus"), veh.fahrerhaus && t(veh.fahrerhaus)],
       [t("Radstand"), veh.radstand], [t("Laderaum (L × B × H)"), veh.laderaum],
-      [t("Zul. Gesamtgewicht"), veh.zgg_kg ? kg(veh.zgg_kg) : veh.gewicht ? `${fmt.format(veh.gewicht)} t` : ""],
-      [t("Leergewicht"), kg(veh.leergewicht_kg)], [t("Nutzlast"), kg(veh.nutzlast_kg)], [t("Standort"), "35510 Butzbach"],
+      [gewLabel, gewVal],
+      [t("Leergewicht"), kg(veh.leergewicht_kg)], [t("Nutzlast"), kg(veh.nutzlast_kg)],
+      ...extra.map((x) => [t(x[0]), x[1]]), [t("Standort"), "35510 Butzbach"],
     ].filter(([, v]) => v !== undefined && v !== null && v !== "");
     $("#vd-specs").innerHTML = rows.map(([l, v]) => `<div><dt>${esc(l)}</dt><dd>${esc(v)}</dd></div>`).join("");
 
