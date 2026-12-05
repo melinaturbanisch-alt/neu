@@ -32,11 +32,20 @@
   };
 
   function baueBanner() {
+    /* Anzeigen-Zielseiten (.lp-header): Banner als Leiste unten, Seite bleibt
+       sichtbar und scrollbar — Besucher aus Google Ads sehen sofort das Angebot.
+       Tracking startet trotzdem erst nach Klick auf „Alle akzeptieren“. */
+    const nichtBlockierend = !!document.querySelector('.lp-header');
     const vorherigerOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    if (!nichtBlockierend) document.body.style.overflow = 'hidden';
 
     const overlay = document.createElement('div');
     overlay.className = 'cookie-overlay';
+    if (nichtBlockierend) {
+      overlay.style.background = 'transparent';
+      overlay.style.backdropFilter = 'none';
+      overlay.style.pointerEvents = 'none';
+    }
     overlay.innerHTML = `
       <div class="cookie-banner" role="dialog" aria-modal="true" aria-label="Cookie-Einstellungen">
         <p class="cookie-banner-text">
@@ -51,6 +60,7 @@
         </div>
       </div>`;
     document.body.appendChild(overlay);
+    if (nichtBlockierend) overlay.querySelector('.cookie-banner').style.pointerEvents = 'auto';
     requestAnimationFrame(() => overlay.classList.add('sichtbar'));
 
     overlay.querySelector('.cookie-btn-akzeptieren').addEventListener('click', () => {
