@@ -327,6 +327,61 @@ if (teamGrid) {
     .catch(() => {});
 }
 
+/* Formular-Versand: schickt die Angaben an /api/anfrage (E-Mail an SANISA) */
+const PAGE_T0 = Date.now();
+const tr = (x) => (window.SanisaI18n ? window.SanisaI18n.t(x) : x);
+const shrinkImage = (file) => new Promise((res) => {
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size < 400 * 1024) return res(file);
+  const img = new Image(), url = URL.createObjectURL(file);
+  img.onload = () => {
+    const k = Math.min(1, 1800 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url);
+    c.toBlob((b) => res(b && b.size < file.size ? b : file), "image/jpeg", 0.82);
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); res(file); };
+  img.src = url;
+});
+async function sendForm(formular, form, extra = {}) {
+  const fd = new FormData();
+  fd.append("formular", formular);
+  for (const el of form.elements) {
+    if (!el.name || el.type === "file" || el.type === "submit" || el.type === "button") continue;
+    if ((el.type === "radio" || el.type === "checkbox") && !el.checked) continue;
+    fd.append(el.name, el.value);
+  }
+  Object.entries(extra).forEach(([k, v]) => v != null && fd.append(k, v));
+  fd.append("seite", location.href);
+  fd.append("sprache", window.SanisaI18n ? window.SanisaI18n.lang : "de");
+  fd.append("t", String(Date.now() - PAGE_T0));
+  const btn = form.querySelector('[type="submit"]');
+  const label = btn && btn.innerHTML;
+  if (btn) { btn.disabled = true; btn.textContent = tr("Wird gesendet …"); }
+  try {
+    const fi = form.querySelector('input[type="file"]');
+    if (fi) {
+      let i = 0;
+      for (const f of [...fi.files].slice(0, 10)) { const b = await shrinkImage(f); fd.append("fotos", b, `foto-${++i}.${b.type === "image/png" ? "png" : b.type === "image/webp" ? "webp" : "jpg"}`); }
+    }
+    const r = await fetch("/api/anfrage", { method: "POST", body: fd });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) throw new Error(d.error || r.status);
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerHTML = label; }
+  }
+}
+const sendError = (tel) => tr("Das Senden hat leider nicht geklappt. Bitte versuchen Sie es noch einmal oder rufen Sie uns an:") + " " + tel;
+// verstecktes Feld gegen Spam-Programme
+$$(".js-quote, .js-contact, #ask-form").forEach((f) => {
+  const hp = document.createElement("input");
+  hp.type = "text"; hp.name = "website"; hp.tabIndex = -1; hp.autocomplete = "off"; hp.setAttribute("aria-hidden", "true");
+  hp.style.cssText = "position:absolute;left:-9999px;width:1px;height:1px;opacity:0";
+  f.appendChild(hp);
+});
+window.SanisaSend = { sendForm, sendError };
+
 /* Foto-Upload: Ziehen & Ablegen, Vorschaubilder, einzeln entfernen (max. 10) */
 $$(".upload").forEach((up) => {
   const zone = $(".dropzone", up), input = $("input[type=file]", up), thumbs = $(".thumbs", up);
@@ -347,6 +402,7 @@ $$(".upload").forEach((up) => {
   };
   const add = (list) => { files = files.concat([...list].filter((f) => f.type.startsWith("image/"))).slice(0, 10); sync(); };
   input.addEventListener("change", () => add(input.files));
+  input.addEventListener("sanisa-clear", () => { files = []; sync(); });
   ["dragenter", "dragover"].forEach((ev) => zone.addEventListener(ev, (e) => { e.preventDefault(); zone.classList.add("drag"); }));
   ["dragleave", "drop"].forEach((ev) => zone.addEventListener(ev, () => zone.classList.remove("drag")));
   zone.addEventListener("drop", (e) => { e.preventDefault(); add(e.dataTransfer.files); });
@@ -415,15 +471,23 @@ $$(".js-quote").forEach((form) => {
   // Bei Auswahl der Maschinenart direkt weiter
   $$('input[name="art"]', form).forEach((r) => r.addEventListener("change", () => setTimeout(() => show(1), 180)));
 
-  form.addEventListener("submit", (e) => {
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!valid()) return;
-    // TODO: an Backend / E-Mail senden, sobald der Server steht
+    msg.textContent = "";
+    try {
+      await sendForm("ankauf", form);
+    } catch {
+      msg.className = "form-msg err";
+      msg.textContent = sendError("0170 8866771");
+      return;
+    }
     msg.className = "form-msg ok";
-    msg.textContent = "Vielen Dank! Wir melden uns schnellstmöglich. (Vorschau, die Anfrage wird noch nicht versendet.)";
+    msg.textContent = tr("Vielen Dank! Ihre Anfrage ist bei uns angekommen. Wir melden uns schnellstmöglich.");
     form.reset();
-    $$(".thumbs", form).forEach((t) => (t.innerHTML = ""));
-    setTimeout(() => show(0), 3500);
+    const fi = form.querySelector('input[type="file"]');
+    if (fi) fi.dispatchEvent(new CustomEvent("sanisa-clear"));
+    setTimeout(() => show(0), 5000);
   });
 
   show(0);
@@ -461,10 +525,10 @@ $$(".js-year").forEach((el) => (el.textContent = new Date().getFullYear()));
   }).catch(() => {});
 })();
 
-/* Kontaktformular (Versand folgt mit dem Mail-Dienst) */
+/* Kontaktformular */
 $$(".js-contact").forEach((form) => {
   const msg = $(".form-msg", form);
-  form.addEventListener("submit", (e) => {
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const bad = $$("input, textarea", form).find((f) => !f.checkValidity());
     if (bad) {
@@ -473,8 +537,16 @@ $$(".js-contact").forEach((form) => {
       bad.focus();
       return;
     }
+    msg.textContent = "";
+    try {
+      await sendForm("kontakt", form);
+    } catch {
+      msg.className = "form-msg err";
+      msg.textContent = sendError("+49 177 3214225");
+      return;
+    }
     msg.className = "form-msg ok";
-    msg.textContent = "Vielen Dank! Ihre Nachricht ist bei uns angekommen. (Vorschau: wird noch nicht versendet.)";
+    msg.textContent = tr("Vielen Dank! Ihre Nachricht ist bei uns angekommen. Wir melden uns schnellstmöglich.");
     form.reset();
   });
 });

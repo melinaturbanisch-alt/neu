@@ -107,7 +107,7 @@
   $$(".js-ask").forEach((b) => b.addEventListener("click", openAsk));
   $$(".js-ask-close").forEach((b) => b.addEventListener("click", closeAsk));
   const fillMsg = () => { if (veh) form.nachricht.value = veh.status === "verkauft" ? `${t("Ich suche ein ähnliches Fahrzeug wie")}: ${vTitle(veh)}` : `${t("Ich interessiere mich für")}: ${vTitle(veh)}`; };
-  form.addEventListener("submit", (e) => {
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!form.telefon.value.trim() && !form.email.value.trim()) {
       msg.className = "form-msg err";
@@ -116,7 +116,16 @@
     }
     if (form.email.value && !form.email.checkValidity()) { msg.className = "form-msg err"; msg.textContent = t("Bitte prüfen Sie die E-Mail-Adresse."); form.email.focus(); return; }
     msg.textContent = "";
-    // TODO: an den Server senden, sobald der Versand eingerichtet ist (Fahrzeug-ID: veh.id)
+    try {
+      await window.SanisaSend.sendForm("fahrzeug", form, veh ? {
+        fahrzeug: `${vTitle(veh)} (Nr. ${veh.id})`,
+        fahrzeug_link: `${location.origin}/fahrzeug?id=${encodeURIComponent(veh.id)}`,
+      } : {});
+    } catch {
+      msg.className = "form-msg err";
+      msg.textContent = window.SanisaSend.sendError("+49 177 3214225");
+      return;
+    }
     form.hidden = true; done.hidden = false;
   });
 
