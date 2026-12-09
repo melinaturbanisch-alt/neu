@@ -1,5 +1,5 @@
 // SANISA Website – Cloudflare Pages Worker
-// - POST /api/anfrage: Formulare (Ankauf, Kontakt, Fahrzeug-Anfrage) per E-Mail versenden (Versanddienst Brevo, EU)
+// - POST /api/anfrage: Formulare (Ankauf, Kontakt, Fahrzeug-Anfrage) per E-Mail versenden (über ein kleines Versandscript auf dem IONOS-Webspace)
 // - alles andere: statische Dateien (env.ASSETS); OVERRIDES enthält aktualisierte Textdateien
 
 const OVERRIDES = /*__OVERRIDES__*/ {};
@@ -100,29 +100,26 @@ async function handleForm(request, env) {
   } else if (val("anliegen")) subject += `: ${val("anliegen")}`;
   if (name) subject += ` – ${name}`;
 
-  if (!env.BREVO_KEY || !env.MAIL_FROM) return json({ ok: false, error: "nicht_eingerichtet" }, 503);
-  const attachment = [];
+  if (!env.MAIL_RELAY_URL || !env.MAIL_RELAY_KEY) return json({ ok: false, error: "nicht_eingerichtet" }, 503);
+  const attachments = [];
   for (const [i, f] of files.entries()) {
     const ext = (f.type.split("/")[1] || "jpg").replace("jpeg", "jpg").replace(/[^a-z0-9]/g, "");
-    attachment.push({ name: `foto-${i + 1}.${ext}`, content: b64(new Uint8Array(await f.arrayBuffer())) });
+    attachments.push({ name: `foto-${i + 1}.${ext}`, type: f.type, content: b64(new Uint8Array(await f.arrayBuffer())) });
   }
-  const payload = {
-    sender: { name: "SANISA Website", email: env.MAIL_FROM },
-    to: route.to.map((email) => ({ email })),
-    subject, textContent: text,
-  };
-  if (route.bcc.length) payload.bcc = route.bcc.map((email) => ({ email }));
-  if (mail) payload.replyTo = { email: mail, ...(name ? { name: name.slice(0, 70) } : {}) };
-  if (attachment.length) payload.attachment = attachment;
-  const res = await fetch("https://api.brevo.com/v3/smtp/email", {
-    method: "POST",
-    headers: { "api-key": env.BREVO_KEY, "content-type": "application/json", accept: "application/json" },
-    body: JSON.stringify(payload),
-  });
-  if (!res.ok) {
-    const detail = (await res.text()).slice(0, 300);
-    console.log("Versandfehler", res.status, detail);
-    return json({ ok: false, error: "versand", detail: env.DEBUG ? `${res.status} ${detail}` : undefined }, 502);
+  let res;
+  try {
+    res = await fetch(env.MAIL_RELAY_URL, {
+      method: "POST",
+      headers: { "x-sanisa-key": env.MAIL_RELAY_KEY, "content-type": "application/json" },
+      body: JSON.stringify({ to: route.to, bcc: route.bcc, replyTo: mail || "", subject, text, attachments }),
+    });
+  } catch (e) {
+    return json({ ok: false, error: "versand", detail: env.DEBUG ? String(e) : undefined }, 502);
+  }
+  const out = await res.json().catch(() => ({}));
+  if (!res.ok || !out.ok) {
+    console.log("Versandfehler", res.status, JSON.stringify(out));
+    return json({ ok: false, error: "versand", detail: env.DEBUG ? `${res.status} ${JSON.stringify(out)}` : undefined }, 502);
   }
   return json({ ok: true });
 }
