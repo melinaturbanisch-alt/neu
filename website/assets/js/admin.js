@@ -1,39 +1,48 @@
-// SANISA – Mitarbeiter-Bereich (Vorschau-Version)
-// Daten liegen vorerst im Browser (localStorage). Später ersetzt eine Server-Schnittstelle
-// die Funktionen load()/save(); die Oberfläche bleibt gleich.
+// SANISA – Mitarbeiter-Bereich
+// Daten liegen auf dem Webspace (data/*.json), Fotos in assets/uploads. Schnittstelle: api/verwaltung (verwaltung.php)
 (function () {
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const nf = new Intl.NumberFormat("de-DE");
-  const KEY = { v: "sanisa-demo-vehicles", t: "sanisa-demo-team", r: "sanisa-demo-requests" };
 
-  try { if (sessionStorage.getItem("sanisa-demo-login") !== "1") { location.replace("login.html"); return; } } catch {}
+  let token = null;
+  async function api(a, body, isForm) {
+    const opt = { headers: {} };
+    if (token) opt.headers["x-sanisa-token"] = token;
+    if (body) {
+      opt.method = "POST";
+      if (isForm) opt.body = body;
+      else { opt.headers["content-type"] = "application/json"; opt.body = JSON.stringify(body); }
+    }
+    const r = await fetch("api/verwaltung?a=" + a, opt);
+    const d = await r.json().catch(() => ({}));
+    if (r.status === 401) { location.replace("login.html"); throw new Error("login"); }
+    if (!r.ok || d.ok === false) throw new Error(d.error || String(r.status));
+    return d;
+  }
 
-  const store = {
-    get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
-    set(k, v) {
-      try { localStorage.setItem(k, JSON.stringify(v)); return true; }
-      catch { toast("Speicher voll – bitte weniger oder kleinere Fotos verwenden."); return false; }
-    },
-  };
-
-  let vehicles = [], team = [], requests = [];
-
-  const demoRequests = () => [
-    { id: "r1", art: "Ankauf", datum: new Date(Date.now() - 36e5 * 3).toISOString(), name: "Beispiel: Thomas K.", telefon: "+49 170 0000000", kontaktweg: "WhatsApp", fahrzeug: "LKW · MAN TGS 26.440 · 2018 · 480.000 km", text: "Zustand: Einsatzbereit mit Mängeln · Standort: 61231 Bad Nauheim · Preisvorstellung: 35.000 €", fotos: 4, status: "neu" },
-    { id: "r2", art: "Kontakt", datum: new Date(Date.now() - 864e5).toISOString(), name: "Beispiel: Bau GmbH", telefon: "+49 6031 000000", kontaktweg: "Anruf", fahrzeug: "Fahrzeug kaufen", text: "Wir suchen einen Radlader ca. 10 t, Baujahr ab 2015.", fotos: 0, status: "neu" },
-  ];
+  let vehicles = [], team = [], site = { texte: {}, medien: {} };
 
   async function load() {
-    vehicles = store.get(KEY.v);
-    team = store.get(KEY.t);
-    requests = store.get(KEY.r);
-    if (!vehicles) vehicles = (await (await fetch("data/fahrzeuge.json", { cache: "no-store" })).json()).map((v) => ({ status: "aktiv", ...v }));
-    if (!team) team = await (await fetch("data/team.json", { cache: "no-store" })).json();
-    if (!requests) requests = demoRequests();
+    const st = await fetch("api/verwaltung?a=status").then((r) => r.json()).catch(() => ({}));
+    if (!st.angemeldet) { location.replace("login.html"); throw new Error("login"); }
+    token = st.token;
+    const d = await api("daten");
+    vehicles = (d.fahrzeuge || []).map((v) => ({ status: "aktiv", ...v }));
+    team = d.team || [];
+    site = { texte: {}, medien: {}, ...(d.site || {}) };
   }
-  const save = () => store.set(KEY.v, vehicles) && store.set(KEY.t, team) && store.set(KEY.r, requests);
+  // Speichert Fahrzeuge und Team (und optional die Startseiten-Inhalte) auf dem Server
+  async function save(withSite) {
+    try {
+      await api("speichern", withSite ? { fahrzeuge: vehicles, team, site } : { fahrzeuge: vehicles, team });
+      return true;
+    } catch (e) {
+      if (e.message !== "login") toast("Speichern hat nicht geklappt. Bitte Internetverbindung prüfen und erneut versuchen.");
+      return false;
+    }
+  }
 
   function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove("show"), 2600); }
 
@@ -42,29 +51,41 @@
     $$(".adm-nav button").forEach((x) => x.classList.toggle("is-active", x === b));
     $$(".adm-view").forEach((v) => v.classList.toggle("is-active", v.id === "view-" + b.dataset.view));
   }));
-  $("#logout").addEventListener("click", () => { try { sessionStorage.removeItem("sanisa-demo-login"); } catch {} location.href = "login.html"; });
-  $("#reset-demo").addEventListener("click", async () => {
-    if (!confirm("Alle Änderungen in der Vorschau verwerfen?")) return;
-    Object.values(KEY).forEach((k) => { try { localStorage.removeItem(k); } catch {} });
-    try { window.SanisaSite.texts.set({}); await window.SanisaSite.media.clear(); } catch {}
-    await load(); renderAll(); toast("Vorschau zurückgesetzt.");
+  $("#logout").addEventListener("click", async () => { try { await api("abmelden"); } catch {} location.href = "login.html"; });
+  // Passwort ändern
+  $("#pw-change").addEventListener("click", () => { $("#pw-form").reset(); $("#pw-msg").textContent = ""; $("#pw-dialog").showModal(); });
+  $("#pw-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = e.target, m = $("#pw-msg");
+    m.className = "form-msg err";
+    if (f.neu.value.length < 10) { m.textContent = "Das neue Passwort muss mindestens 10 Zeichen lang sein."; return; }
+    if (f.neu.value !== f.neu2.value) { m.textContent = "Die beiden neuen Passwörter sind nicht gleich."; return; }
+    try { await api("passwort", { alt: f.alt.value, neu: f.neu.value }); $("#pw-dialog").close(); toast("Passwort geändert. Bitte allen im Team das neue Passwort mitteilen."); }
+    catch (err) { m.textContent = err.message === "falsch" ? "Das bisherige Passwort ist falsch." : "Das hat nicht geklappt."; }
   });
   $$("dialog .js-close").forEach((b) => b.addEventListener("click", () => b.closest("dialog").close()));
 
-  /* Bilder verkleinern (spart Speicher) */
-  function shrink(file, max = 1200) {
+  /* Bilder verkleinern und hochladen */
+  function shrink(file, max = 1600) {
     return new Promise((res) => {
       const img = new Image(), url = URL.createObjectURL(file);
       img.onload = () => {
         const s = Math.min(1, max / Math.max(img.width, img.height));
-        const c = document.createElement("canvas"); c.width = img.width * s; c.height = img.height * s;
+        const c = document.createElement("canvas"); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
         c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-        URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg", 0.72));
+        URL.revokeObjectURL(url); c.toBlob((b) => res(b), "image/jpeg", 0.82);
       };
-      img.onerror = () => res(null);
+      img.onerror = () => { URL.revokeObjectURL(url); res(null); };
       img.src = url;
     });
   }
+  async function upload(blob, bereich, name = "bild.jpg") {
+    const fd = new FormData();
+    fd.append("bereich", bereich);
+    fd.append("datei", blob, name);
+    return (await api("hochladen", fd, true)).pfad;
+  }
+  const upErr = (e) => toast(e.message === "zu_gross" ? "Die Datei ist zu groß für den Webspace." : e.message === "typ" ? "Dieses Dateiformat wird nicht unterstützt." : "Hochladen hat nicht geklappt. Bitte erneut versuchen.");
 
   /* ---------- Fahrzeuge ---------- */
   const title = (v) => v.titel || [v.hersteller, v.modell].filter(Boolean).join(" ") || "Ohne Titel";
@@ -117,10 +138,27 @@
   function drawThumbs() {
     $("#v-thumbs").innerHTML = photos.map((p, i) => `<div class="thumb"><img src="${p}" alt="">${i === 0 ? '<span class="cover">Titelbild</span>' : ""}<button type="button" data-i="${i}" aria-label="Foto entfernen">×</button></div>`).join("");
   }
-  $("#v-thumbs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; photos.splice(+b.dataset.i, 1); drawThumbs(); });
+  $("#v-thumbs").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (b) { photos.splice(+b.dataset.i, 1); drawThumbs(); return; }
+    const t = e.target.closest(".thumb"); if (!t) return;
+    const i = [...t.parentNode.children].indexOf(t);
+    if (i > 0) { photos.unshift(photos.splice(i, 1)[0]); drawThumbs(); toast("Als Titelbild gesetzt."); }
+  });
   $("#v-photos").addEventListener("change", async (e) => {
-    for (const f of [...e.target.files].slice(0, 15 - photos.length)) { const d = await shrink(f); if (d) photos.push(d); }
-    e.target.value = ""; drawThumbs();
+    const files = [...e.target.files].slice(0, 20 - photos.length);
+    e.target.value = "";
+    if (!files.length) return;
+    const sBtn = vForm.querySelector('[type="submit"]');
+    if (sBtn) sBtn.disabled = true;
+    let n = 0;
+    for (const f of files) {
+      toast(`Fotos werden hochgeladen … (${++n} von ${files.length})`);
+      try { const b = await shrink(f); if (b) { photos.push(await upload(b, "fahrzeug")); drawThumbs(); pvLater(); } }
+      catch (err) { upErr(err); break; }
+    }
+    if (sBtn) sBtn.disabled = false;
+    toast("Fotos hochgeladen. Zum Übernehmen auf „Speichern“ klicken.");
   });
 
   function openVehicle(v) {
@@ -263,6 +301,14 @@
   $("#v-photos").addEventListener("change", () => setTimeout(pvSend, 600));
   $("#v-thumbs").addEventListener("click", () => setTimeout(pvSend, 50));
   const today = () => new Date().toISOString().slice(0, 10);
+  // Lesbare Adresse für neue Fahrzeuge, z. B. man-tgs-26-440-kipper-k3f9
+  const newId = (d) => {
+    const base = [d.hersteller, d.modell, d.typ].filter(Boolean).join(" ").toLowerCase()
+      .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "fahrzeug";
+    let id;
+    do { id = base + "-" + Math.random().toString(36).slice(2, 6); } while (vehicles.some((v) => v.id === id));
+    return id;
+  };
   // Als Vorlage kopieren: Daten und Text übernehmen, Fahrzeug-Eigenes leeren
   function copyVehicle(v) {
     const d = { ...v };
@@ -284,10 +330,10 @@
     const v = vehicles.find((x) => x.id === tr.dataset.id);
     if (e.target.closest(".js-edit")) openVehicle(v);
     if (e.target.closest(".js-copy")) copyVehicle(v);
-    if (e.target.closest(".js-sell")) { v.status = "verkauft"; v.verkauft_am = today(); save(); renderVehicles(); toast("Als verkauft markiert. Das Fahrzeug liegt jetzt im Archiv."); }
-    if (e.target.closest(".js-back")) { v.status = "aktiv"; delete v.verkauft_am; save(); renderVehicles(); toast("Das Fahrzeug ist wieder auf der Website."); }
+    if (e.target.closest(".js-sell")) { v.status = "verkauft"; v.verkauft_am = today(); renderVehicles(); save().then((ok) => ok && toast("Als verkauft markiert. Das Fahrzeug ist nicht mehr auf der Website und liegt im Archiv.")); }
+    if (e.target.closest(".js-back")) { v.status = "aktiv"; delete v.verkauft_am; renderVehicles(); save().then((ok) => ok && toast("Das Fahrzeug ist wieder auf der Website.")); }
     if (e.target.closest(".js-del") && confirm(`„${title(v)}“ endgültig löschen?\n\nTipp: Mit „Verkauft“ bleibt das Fahrzeug im Archiv und kann später als Vorlage dienen.`)) {
-      vehicles = vehicles.filter((x) => x !== v); save(); renderVehicles(); toast("Fahrzeug gelöscht.");
+      vehicles = vehicles.filter((x) => x !== v); renderVehicles(); save().then((ok) => ok && toast("Fahrzeug gelöscht."));
     }
   });
   vForm.addEventListener("submit", (e) => {
@@ -297,27 +343,10 @@
     if (data.status === "verkauft") data.verkauft_am = (prev && prev.verkauft_am) || today();
     else if (prev) delete prev.verkauft_am;
     if (editId) Object.assign(prev, data);
-    else vehicles.unshift({ id: "v" + Date.now(), datum: new Date().toISOString().slice(0, 10), ...data });
-    if (save()) toast(editId ? "Änderungen gespeichert." : "Fahrzeug angelegt.");
+    else vehicles.unshift({ id: newId(data), datum: new Date().toISOString().slice(0, 10), ...data });
     renderVehicles();
-  });
-
-  /* ---------- Anfragen ---------- */
-  function renderRequests() {
-    const fresh = requests.filter((r) => r.status === "neu").length;
-    $("#req-badge").textContent = fresh || ""; $("#req-badge").hidden = !fresh;
-    $("#req-list").innerHTML = requests.map((r) => `
-      <article class="req ${r.status === "neu" ? "is-new" : ""}" data-id="${esc(r.id)}">
-        <div class="req-top"><span class="pill ${r.art === "Ankauf" ? "pill-ankauf" : "pill-kontakt"}">${esc(r.art)}</span>${r.status === "neu" ? '<span class="pill pill-neu">Neu</span>' : ""}<time>${new Date(r.datum).toLocaleString("de-DE", { dateStyle: "medium", timeStyle: "short" })}</time></div>
-        <h3>${esc(r.fahrzeug)}</h3>
-        <p>${esc(r.text)}</p>
-        <div class="req-meta"><span><b>${esc(r.name)}</b></span><a href="tel:${esc(r.telefon.replace(/[^+\d]/g, ""))}">${esc(r.telefon)}</a><span>Wunsch: ${esc(r.kontaktweg)}</span>${r.fotos ? `<span>${r.fotos} Fotos</span>` : ""}</div>
-        <div class="req-acts">${r.status === "neu" ? '<button class="btn btn-dark js-done">Als erledigt markieren</button>' : '<span class="muted">Erledigt</span>'}</div>
-      </article>`).join("") || `<p class="empty">Noch keine Anfragen.</p>`;
-  }
-  $("#req-list").addEventListener("click", (e) => {
-    const a = e.target.closest(".req"); if (!a || !e.target.closest(".js-done")) return;
-    requests.find((r) => r.id === a.dataset.id).status = "erledigt"; save(); renderRequests();
+    const was = editId;
+    save().then((ok) => ok && toast(was ? "Änderungen gespeichert. Die Website ist aktuell." : "Fahrzeug angelegt. Es ist jetzt auf der Website."));
   });
 
   /* ---------- Team ---------- */
@@ -342,22 +371,28 @@
     tPhoto = m.bild || ""; $("#t-thumb").innerHTML = tPhoto ? `<div class="thumb"><img src="${tPhoto}" alt=""></div>` : "";
     $("#t-dialog").showModal();
   }
-  $("#t-photo").addEventListener("change", async (e) => { const f = e.target.files[0]; if (!f) return; tPhoto = await shrink(f, 800); $("#t-thumb").innerHTML = `<div class="thumb"><img src="${tPhoto}" alt=""></div>`; });
+  $("#t-photo").addEventListener("change", async (e) => {
+    const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+    toast("Foto wird hochgeladen …");
+    try { const b = await shrink(f, 900); tPhoto = await upload(b, "team"); $("#t-thumb").innerHTML = `<div class="thumb"><img src="${esc(tPhoto)}" alt=""></div>`; toast("Foto hochgeladen."); }
+    catch (err) { upErr(err); }
+  });
   $("#add-member").addEventListener("click", () => openMember(null));
   $("#t-list").addEventListener("click", (e) => {
     const c = e.target.closest(".ta-card"); if (!c) return; const i = +c.dataset.i;
     if (e.target.closest(".js-tedit")) openMember(i);
-    if (e.target.closest(".js-tdel") && confirm(`${team[i].name} entfernen?`)) { team.splice(i, 1); save(); renderTeam(); }
+    if (e.target.closest(".js-tdel") && confirm(`${team[i].name} entfernen?`)) { team.splice(i, 1); renderTeam(); save().then((ok) => ok && toast("Gespeichert.")); }
     if (e.target.closest(".js-up")) {
       const g = team[i].gruppe; const prev = team.slice(0, i).map((m, j) => ({ m, j })).filter(({ m }) => m.gruppe === g).pop();
-      if (prev) { [team[prev.j], team[i]] = [team[i], team[prev.j]]; save(); renderTeam(); }
+      if (prev) { [team[prev.j], team[i]] = [team[i], team[prev.j]]; renderTeam(); save(); }
     }
   });
   tForm.addEventListener("submit", (e) => {
     if (!tForm.name.value.trim()) { e.preventDefault(); tForm.name.focus(); return; }
     const d = { name: tForm.name.value.trim(), rolle: tForm.rolle.value.trim(), gruppe: tForm.gruppe.value.trim(), email: tForm.email.value.trim(), telefon: tForm.telefon.value.trim(), bild: tPhoto };
     if (tEdit == null) team.push(d); else Object.assign(team[tEdit], d);
-    if (save()) toast("Team gespeichert."); renderTeam();
+    renderTeam();
+    save().then((ok) => ok && toast("Team gespeichert. Die Website ist aktuell."));
   });
 
 
@@ -379,60 +414,68 @@
     };
   }
   function renderSiteFields() {
-    const t = S.texts.get();
+    const t = site.texte || {};
     $("#site-fields").innerHTML = Object.entries(S.FIELDS).map(([k, f]) => {
       const val = esc(t[k] != null && t[k] !== "" ? t[k] : siteDefaults[k] || "");
       const changed = t[k] != null && t[k] !== "" && t[k] !== siteDefaults[k];
       return `<label><span>${esc(f.label)} ${changed ? '<em class="changed">geändert</em>' : ""}</span>${f.html || (siteDefaults[k] || "").length > 70 ? `<textarea name="${k}" rows="3">${val}</textarea>` : `<input name="${k}" value="${val}">`}</label>`;
     }).join("");
   }
-  async function renderSiteMedia() {
-    const rows = [];
-    for (const [k, m] of Object.entries(S.MEDIA)) {
-      const blob = await S.media.get(k).catch(() => null);
-      const src = blob ? URL.createObjectURL(blob) : origMedia[k];
+  function renderSiteMedia() {
+    const m = site.medien || {};
+    $("#site-media").innerHTML = Object.entries(S.MEDIA).map(([k, d]) => {
+      const own = m[k], src = own || origMedia[k];
       const isVideo = k === "heroVideo";
-      rows.push(`
+      return `
         <div class="media-row" data-k="${k}">
           <div class="media-prev">${src ? (isVideo ? `<video src="${esc(src)}" muted playsinline loop autoplay></video>` : `<img src="${esc(src)}" alt="">`) : ""}</div>
           <div class="media-info">
-            <b>${esc(m.label)}</b>
-            <small>${blob ? `Eigene Datei · ${(blob.size / 1048576).toFixed(1)} MB` : "Original"}</small>
+            <b>${esc(d.label)}</b>
+            <small>${own ? "Eigene Datei" : "Original"}</small>
             <div class="media-acts">
-              <label class="btn btn-dark media-btn">${isVideo ? "Video" : "Bild"} austauschen<input type="file" accept="${m.accept}" hidden></label>
-              ${blob ? '<button type="button" class="js-media-reset">Original</button>' : ""}
+              <label class="btn btn-dark media-btn">${isVideo ? "Video" : "Bild"} austauschen<input type="file" accept="${d.accept}" hidden></label>
+              ${own ? '<button type="button" class="js-media-reset">Original</button>' : ""}
             </div>
           </div>
-        </div>`);
-    }
-    $("#site-media").innerHTML = rows.join("") + '<p class="media-tip">Tipp: Videos am besten im Querformat, kurz (5–10 Sekunden) und unter 20 MB. Bilder im Querformat, mindestens 1600 Pixel breit.</p>';
+        </div>`;
+    }).join("") + '<p class="media-tip">Tipp: Videos am besten im Querformat, kurz (5–10 Sekunden) und unter 20 MB. Bilder im Querformat, mindestens 1600 Pixel breit.</p>';
   }
   $("#site-media").addEventListener("change", async (e) => {
     const inp = e.target.closest("input[type=file]"); if (!inp || !inp.files[0]) return;
     const k = inp.closest(".media-row").dataset.k, file = inp.files[0];
-    if (k === "heroVideo" && file.size > 80 * 1048576) { toast("Das Video ist zu groß (max. 80 MB)."); return; }
-    let blob = file;
-    if (k !== "heroVideo") { const d = await shrink(file, 2400); if (d) blob = await (await fetch(d)).blob(); }
-    try { await S.media.set(k, blob); toast("Gespeichert. Mit „Vorschau ansehen“ prüfen."); } catch { toast("Speichern nicht möglich (Speicher voll?)."); }
+    inp.value = "";
+    if (k === "heroVideo" && file.size > 60 * 1048576) { toast("Das Video ist zu groß (max. 60 MB)."); return; }
+    toast(k === "heroVideo" ? "Video wird hochgeladen … das kann etwas dauern." : "Bild wird hochgeladen …");
+    try {
+      const blob = k === "heroVideo" ? file : await shrink(file, 2400);
+      const path = await upload(blob, k === "heroVideo" ? "video" : "seite", k === "heroVideo" ? file.name : "bild.jpg");
+      site.medien = { ...(site.medien || {}), [k]: path };
+      if (await save(true)) toast("Gespeichert. Die Startseite ist aktuell.");
+    } catch (err) { upErr(err); }
     renderSiteMedia();
   });
   $("#site-media").addEventListener("click", async (e) => {
     if (!e.target.closest(".js-media-reset")) return;
-    await S.media.del(e.target.closest(".media-row").dataset.k); toast("Original wiederhergestellt."); renderSiteMedia();
+    const m = { ...(site.medien || {}) }; delete m[e.target.closest(".media-row").dataset.k]; site.medien = m;
+    if (await save(true)) toast("Original wiederhergestellt.");
+    renderSiteMedia();
   });
-  $("#site-texts").addEventListener("submit", (e) => {
+  $("#site-texts").addEventListener("submit", async (e) => {
     e.preventDefault();
     const t = {};
     for (const k of Object.keys(S.FIELDS)) { const v = e.target[k].value.trim(); if (v && v !== siteDefaults[k]) t[k] = v; }
-    if (S.texts.set(t)) toast("Texte gespeichert. Mit „Vorschau ansehen“ prüfen.");
+    site.texte = t;
+    if (await save(true)) toast("Texte gespeichert. Die Startseite ist aktuell.");
     renderSiteFields();
   });
-  $("#site-reset").addEventListener("click", () => {
+  $("#site-reset").addEventListener("click", async () => {
     if (!confirm("Alle Text-Änderungen verwerfen?")) return;
-    S.texts.set({}); renderSiteFields(); toast("Original-Texte wiederhergestellt.");
+    site.texte = {};
+    if (await save(true)) toast("Original-Texte wiederhergestellt.");
+    renderSiteFields();
   });
   if (location.hash === "#website") $('.adm-nav [data-view="website"]').click();
 
-  function renderAll() { tidyArchive(); renderVehicles(); renderRequests(); renderTeam(); renderSiteFields(); renderSiteMedia(); }
-  Promise.all([load(), loadSiteDefaults()]).then(renderAll);
+  function renderAll() { tidyArchive(); renderVehicles(); renderTeam(); renderSiteFields(); renderSiteMedia(); }
+  Promise.all([load(), loadSiteDefaults()]).then(renderAll).catch((e) => { if (e.message !== "login") toast("Daten konnten nicht geladen werden. Bitte Seite neu laden."); });
 })();

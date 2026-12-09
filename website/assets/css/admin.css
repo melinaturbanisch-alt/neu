@@ -206,3 +206,9 @@
 .adm-table tr.is-sold td.acts { opacity: 1; }
 .adm-table .sold-date { display: block; font-size: .72rem; color: #8a8a90; margin-top: 3px; }
 .acts .js-copy, .acts .js-sell, .acts .js-back { white-space: nowrap; }
+
+/* Echter Zugang */
+.linkish { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; opacity: .8; }
+.linkish:hover { opacity: 1; }
+.login-intro { margin: -4px 0 4px; color: #5b5b63; font-size: .92rem; line-height: 1.5; }
+#v-thumbs .thumb { cursor: pointer; }

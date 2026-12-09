@@ -11,6 +11,8 @@ RewriteRule ^ https://sanisa-baumaschinen.de%{REQUEST_URI} [L,R=301]
 
 # Formular-Versand und Sitemap
 RewriteRule ^api/anfrage$ anfrage.php [L]
+RewriteRule ^api/verwaltung$ verwaltung.php [L,QSA]
+RewriteRule ^intern(/|$) - [F,L]
 RewriteRule ^sitemap\.xml$ sitemap.php [L]
 
 # Kurze Adressen: /kontakt -> kontakt.html

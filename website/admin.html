@@ -16,18 +16,16 @@
     <a href="index.html" class="adm-logo"><img src="assets/img/logo-hell.svg" alt="SANISA"></a>
     <nav class="adm-nav">
       <button data-view="fahrzeuge" class="is-active"><svg><use href="assets/img/icons.svg#i-truck"/></svg>Fahrzeuge</button>
-      <button data-view="anfragen"><svg><use href="assets/img/icons.svg#i-mail"/></svg>Anfragen <span class="adm-badge" id="req-badge"></span></button>
       <button data-view="team"><svg><use href="assets/img/icons.svg#i-hand"/></svg>Team</button>
       <button data-view="website"><svg><use href="assets/img/icons.svg#i-globe"/></svg>Website</button>
     </nav>
     <div class="adm-user">
-      <span class="adm-avatar">D</span><span><b>Demo-Zugang</b><small>Vorschau-Version</small></span>
+      <span class="adm-avatar">S</span><span><b>SANISA-Team</b><small><button type="button" id="pw-change" class="linkish">Passwort ändern</button></small></span>
       <button id="logout" title="Abmelden">Abmelden</button>
     </div>
   </aside>
 
   <main class="adm-main">
-    <div class="adm-demo"><svg><use href="assets/img/icons.svg#i-lock"/></svg><span><b>Vorschau-Version:</b> Änderungen werden nur in diesem Browser gespeichert und erscheinen noch nicht auf der Website. Die echte Speicherung folgt mit dem Firmen-Hosting.</span><button id="reset-demo">Demo zurücksetzen</button></div>
 
     <!-- FAHRZEUGE -->
     <section class="adm-view is-active" id="view-fahrzeuge">
@@ -57,10 +55,6 @@
     </section>
 
     <!-- ANFRAGEN -->
-    <section class="adm-view" id="view-anfragen">
-      <header class="adm-head"><div><h1>Anfragen</h1><p>Ankauf- und Kontaktanfragen von der Website</p></div></header>
-      <div class="req-list" id="req-list"></div>
-    </section>
 
     <!-- TEAM -->
     <section class="adm-view" id="view-team">
@@ -73,8 +67,8 @@
     <!-- WEBSITE -->
     <section class="adm-view" id="view-website">
       <header class="adm-head">
-        <div><h1>Website</h1><p>Bilder, Video und Texte der Startseite austauschen</p></div>
-        <div class="adm-head-actions"><a class="btn btn-yellow f-call" href="index.html?vorschau=1" target="_blank" rel="noopener"><svg><use href="assets/img/icons.svg#i-globe"/></svg>Vorschau ansehen</a></div>
+        <div><h1>Website</h1><p>Bilder, Video und Texte der Startseite austauschen. Änderungen sind sofort für alle Besucher sichtbar.</p></div>
+        <div class="adm-head-actions"><a class="btn btn-yellow f-call" href="index.html" target="_blank" rel="noopener"><svg><use href="assets/img/icons.svg#i-globe"/></svg>Website ansehen</a></div>
       </header>
       <div class="site-grid">
         <div class="site-card">
@@ -200,6 +194,18 @@
     </form>
   </dialog>
 
+  <dialog class="adm-dialog small" id="pw-dialog">
+    <form method="dialog" class="form" id="pw-form">
+      <header><h2>Passwort ändern</h2><button type="button" class="x js-close" aria-label="Schließen">×</button></header>
+      <div class="dlg-body">
+        <label>Bisheriges Passwort<input name="alt" type="password" autocomplete="current-password" required></label>
+        <label>Neues Passwort (mind. 10 Zeichen)<input name="neu" type="password" autocomplete="new-password" minlength="10" required></label>
+        <label>Neues Passwort wiederholen<input name="neu2" type="password" autocomplete="new-password" required></label>
+        <p class="form-msg" id="pw-msg" role="status"></p>
+      </div>
+      <footer><button type="submit" class="btn btn-yellow">Speichern</button></footer>
+    </form>
+  </dialog>
   <div class="adm-toast" id="toast" role="status"></div>
   <script src="assets/js/site-content.js"></script>
   <script src="assets/js/admin.js"></script>
