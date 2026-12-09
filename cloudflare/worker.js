@@ -27,7 +27,45 @@ const CT = {
 
 export default {
   async fetch(request, env) {
+    const res = await route(request, env);
+    // Test-Adressen (*.pages.dev) nicht bei Google anzeigen
+    if (new URL(request.url).hostname.endsWith(".pages.dev")) {
+      const r = new Response(res.body, res);
+      r.headers.set("x-robots-tag", "noindex");
+      return r;
+    }
+    return res;
+  },
+};
+
+const DOMAIN = "sanisa-baumaschinen.de";
+const SEITEN = ["/", "/fahrzeuge", "/leistungen", "/ueber-uns", "/kontakt"];
+
+async function route(request, env) {
     const url = new URL(request.url);
+    // www -> ohne www
+    if (url.hostname === "www." + DOMAIN) {
+      url.hostname = DOMAIN;
+      return Response.redirect(url.toString(), 301);
+    }
+    const test = url.hostname.endsWith(".pages.dev");
+    if (url.pathname === "/robots.txt") {
+      const txt = test
+        ? "User-agent: *\nDisallow: /\n"
+        : `User-agent: *\nDisallow: /admin\nDisallow: /login\n\nSitemap: https://${DOMAIN}/sitemap.xml\n`;
+      return new Response(txt, { headers: { "content-type": "text/plain; charset=utf-8" } });
+    }
+    if (url.pathname === "/sitemap.xml") {
+      let ids = [];
+      try {
+        const data = await env.ASSETS.fetch(new Request(new URL("/data/fahrzeuge.json", url))).then((r) => r.json());
+        const list = Array.isArray(data) ? data : data.fahrzeuge || [];
+        ids = list.filter((v) => v && v.id && !v.beispiel && v.status !== "verkauft").map((v) => v.id);
+      } catch {}
+      const urls = [...SEITEN.map((p) => `https://${DOMAIN}${p}`), ...ids.map((id) => `https://${DOMAIN}/fahrzeug?id=${encodeURIComponent(id)}`)];
+      const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${u.replace(/&/g, "&amp;")}</loc></url>`).join("\n")}\n</urlset>\n`;
+      return new Response(xml, { headers: { "content-type": "application/xml; charset=utf-8" } });
+    }
     if (url.pathname === "/api/anfrage") {
       if (request.method !== "POST") return json({ ok: false }, 405);
       return handleForm(request, env);
@@ -48,8 +86,7 @@ export default {
       }
     }
     return env.ASSETS.fetch(request);
-  },
-};
+}
 
 function json(obj, status = 200) {
   return new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
