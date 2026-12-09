@@ -17,7 +17,7 @@ const LABELS = {
   email: "E-Mail", kontaktweg: "Bevorzugter Kontaktweg", wunsch: "Interesse an", fahrzeug: "Fahrzeug",
   fahrzeug_link: "Link zum Fahrzeug", nachricht: "Nachricht", sprache: "Sprache der Website",
 };
-const SKIP = new Set(["formular", "website", "t", "dsgvo", "fotos", "seite"]);
+const SKIP = new Set(["formular", "website", "t", "dsgvo", "fotos", "fotos[]", "seite"]);
 const MAX_TOTAL = 20 * 1024 * 1024;
 
 const CT = {
@@ -120,7 +120,7 @@ async function handleForm(request, env) {
     const label = LABELS[k] || k;
     lines.push(v.includes("\n") ? `${label}:\n${v}\n` : `${label}: ${v}`);
   }
-  const files = fd.getAll("fotos").filter((f) => typeof f === "object" && f && f.size > 0 && /^image\//.test(f.type)).slice(0, 10);
+  const files = [...fd.getAll("fotos"), ...fd.getAll("fotos[]")].filter((f) => typeof f === "object" && f && f.size > 0 && /^image\//.test(f.type)).slice(0, 10);
   if (files.length) lines.push("", `Fotos: ${files.length} im Anhang`);
   const seite = val("seite");
   const now = new Date().toLocaleString("de-DE", { timeZone: "Europe/Berlin" });

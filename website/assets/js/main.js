@@ -363,7 +363,7 @@ async function sendForm(formular, form, extra = {}) {
     const fi = form.querySelector('input[type="file"]');
     if (fi) {
       let i = 0;
-      for (const f of [...fi.files].slice(0, 10)) { const b = await shrinkImage(f); fd.append("fotos", b, `foto-${++i}.${b.type === "image/png" ? "png" : b.type === "image/webp" ? "webp" : "jpg"}`); }
+      for (const f of [...fi.files].slice(0, 10)) { const b = await shrinkImage(f); fd.append("fotos[]", b, `foto-${++i}.${b.type === "image/png" ? "png" : b.type === "image/webp" ? "webp" : "jpg"}`); }
     }
     const r = await fetch("/api/anfrage", { method: "POST", body: fd });
     const d = await r.json().catch(() => ({}));
