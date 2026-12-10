@@ -215,3 +215,8 @@
 .order { white-space: nowrap; }
 .order button { border: 1px solid #ddd; background: #fff; border-radius: 6px; width: 26px; height: 26px; padding: 0; font-size: .75rem; cursor: pointer; margin-right: 2px; }
 .order button:hover { border-color: var(--ink); }
+.paste-row { display: flex; gap: 10px; margin-top: 10px; align-items: stretch; }
+.paste-box { flex: 1; min-height: 44px; border: 2px dashed #ccc; border-radius: 10px; padding: 10px 14px; font-size: .85rem; color: #777; overflow: hidden; white-space: nowrap; cursor: text; }
+.paste-box:empty::before { content: "Hier klicken, dann Rechtsklick → Einfügen oder ⌘+V / Strg+V"; }
+.paste-box:focus { outline: none; border-color: var(--yellow, #f5c518); }
+.paste-box * { display: none; }

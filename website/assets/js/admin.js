@@ -147,22 +147,63 @@
     if (i > 0) { photos.unshift(photos.splice(i, 1)[0]); drawThumbs(); toast("Als Titelbild gesetzt."); }
   });
   $("#v-photos").addEventListener("change", (e) => { const f = [...e.target.files]; e.target.value = ""; addPhotos(f); });
-  // Fotos per Strg+V / Cmd+V einfügen (z. B. nach „Bild kopieren“)
+  // Fotos einfügen (nach „Bild kopieren“): Tastatur ⌘+V / Strg+V, Rechtsklick ins Einfüge-Feld oder Knopf
+  const isImg = (x) => x && x.type && x.type.startsWith("image/");
+  async function holen(url) {
+    const r = await fetch("verwaltung.php?a=holen", { method: "POST", headers: { "content-type": "application/json", "x-sanisa-token": token || "" }, body: JSON.stringify({ url }) });
+    if (r.status === 401) { location.replace("login.html"); throw new Error("login"); }
+    if (!r.ok) throw new Error("holen");
+    const b = await r.blob(); return new File([b], "bild", { type: b.type });
+  }
+  const bildAdressen = (html, txt) => {
+    const u = [...String(html || "").matchAll(/<img[^>]+src=["']([^"']+)["']/gi)].map((m) => m[1].replace(/&amp;/g, "&")).filter((x) => /^https?:/i.test(x));
+    if (!u.length && /^https?:\/\/\S+$/i.test(String(txt || "").trim())) u.push(String(txt).trim());
+    return [...new Set(u)];
+  };
+  async function einfuegen(files, html, txt) {
+    files = files.filter(isImg);
+    if (!files.length) {
+      const urls = bildAdressen(html, txt);
+      if (!urls.length) { toast("In der Zwischenablage ist kein Bild. Bitte das Bild mit Rechtsklick → „Bild kopieren“ kopieren."); return; }
+      toast("Bild wird geladen …");
+      for (const u of urls.slice(0, 20)) { try { files.push(await holen(u)); } catch (e) { /* nächstes */ } }
+      if (!files.length) { toast("Das Bild konnte nicht geladen werden. Bitte speichern und über „auswählen“ hochladen."); return; }
+    }
+    await addPhotos(files); setTimeout(pvSend, 300);
+  }
   document.addEventListener("paste", (e) => {
     if (!$("#v-dialog").open) return;
-    const f = [...(e.clipboardData?.files || [])].filter((x) => x.type.startsWith("image/"));
-    if (!f.length) return;
-    e.preventDefault(); addPhotos(f).then(() => setTimeout(pvSend, 300));
+    const dt = e.clipboardData; if (!dt) return;
+    const t = e.target, inField = t && t.matches && t.matches("input, textarea, select") && !t.closest("#v-paste");
+    let files = [...(dt.files || [])].filter(isImg);
+    if (!files.length) files = [...(dt.items || [])].filter((i) => i.kind === "file" && i.type.startsWith("image/")).map((i) => i.getAsFile()).filter(Boolean);
+    const html = dt.getData("text/html"), txt = dt.getData("text/plain");
+    if (inField && !files.length) return; // normaler Text in ein Feld
+    if (!files.length && !bildAdressen(html, "").length && !t.closest?.("#v-paste")) return;
+    e.preventDefault(); einfuegen(files, html, txt);
+  });
+  $("#v-paste-btn").addEventListener("click", async () => {
+    if (!navigator.clipboard || !navigator.clipboard.read) { toast("Bitte ins Feld klicken und ⌘+V (Windows: Strg+V) drücken."); return; }
+    try {
+      const items = await navigator.clipboard.read(), files = []; let html = "", txt = "";
+      for (const it of items) {
+        const typ = it.types.find((x) => x.startsWith("image/"));
+        if (typ) files.push(new File([await it.getType(typ)], "bild", { type: typ }));
+        else if (it.types.includes("text/html")) html += await (await it.getType("text/html")).text();
+        else if (it.types.includes("text/plain")) txt += await (await it.getType("text/plain")).text();
+      }
+      einfuegen(files, html, txt);
+    } catch (e) { toast("Zugriff auf die Zwischenablage nicht erlaubt. Bitte ins Feld klicken und ⌘+V (Windows: Strg+V) drücken."); }
   });
   async function addPhotos(all) {
-    const files = all.filter((x) => x.type.startsWith("image/")).slice(0, 20 - photos.length);
+    const files = all.filter(isImg).slice(0, 20 - photos.length);
     if (!files.length) return;
     const sBtn = vForm.querySelector('[type="submit"]');
     if (sBtn) sBtn.disabled = true;
     let n = 0;
     for (const f of files) {
       toast(`Fotos werden hochgeladen … (${++n} von ${files.length})`);
-      try { const b = await shrink(f); if (b) { photos.push(await upload(b, "fahrzeug")); drawThumbs(); pvLater(); } }
+      try { const b = await shrink(f); if (b) { photos.push(await upload(b, "fahrzeug")); drawThumbs(); pvLater(); } else { toast("Dieses Bild kann nicht gelesen werden. Bitte als JPG oder PNG speichern und hochladen."); await new Promise((r) => setTimeout(r, 2500)); } }
       catch (err) { upErr(err); break; }
     }
     if (sBtn) sBtn.disabled = false;

@@ -143,6 +143,25 @@ switch ($a) {
         @chmod("$ordner/$name", 0644);
         antwort(200, ['pfad' => 'assets/uploads/' . date('Y-m') . '/' . $name]);
 
+    case 'holen':
+        // Bild von einer Internet-Adresse laden (für „Bild kopieren“ aus anderen Seiten)
+        if (!$post) antwort(405);
+        pruefen();
+        $url = (string)(json_body()['url'] ?? '');
+        $teile = parse_url($url);
+        if (!$teile || !in_array(strtolower($teile['scheme'] ?? ''), ['http', 'https'], true) || empty($teile['host'])) antwort(400, ['error' => 'adresse']);
+        $ip = gethostbyname($teile['host']);
+        if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) antwort(400, ['error' => 'adresse']);
+        $ctx = stream_context_create(['http' => ['timeout' => 15, 'follow_location' => 0, 'header' => "User-Agent: Mozilla/5.0\r\nAccept: image/*\r\n"]]);
+        $daten = @file_get_contents($url, false, $ctx, 0, 25 * 1024 * 1024);
+        if ($daten === false || $daten === '') antwort(400, ['error' => 'laden']);
+        $info = @getimagesizefromstring($daten);
+        if (!$info || !in_array($info['mime'], ['image/jpeg', 'image/png', 'image/webp', 'image/gif'], true)) antwort(400, ['error' => 'typ']);
+        header('Content-Type: ' . $info['mime']);
+        header('Cache-Control: no-store');
+        echo $daten;
+        exit;
+
     default:
         antwort(404, ['error' => 'aktion']);
 }
