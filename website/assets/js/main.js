@@ -266,6 +266,10 @@ function setPriceMode(m) {
   render();
 }
 
+// Fahrzeug-Bereiche für die englische Fach-Übersetzung markieren
+$$("#vehicle-grid, #f-typ, #vd-root").forEach((el) => el.setAttribute("data-vtr", ""));
+$$("#vd-text").forEach((el) => el.setAttribute("data-vtr-off", ""));
+
 if ($("#vehicle-grid")) {
   const form = $("#vfilter");
   if (form) {

@@ -23,12 +23,36 @@
     return v == null ? s : s.replace(s.trim(), v);
   };
 
+  // Fahrzeug-Texte (Aufbau, Titel, Ausstattung, technische Daten) über das Fachwörterbuch übersetzen
+  let GL = null;
+  const UNIT = /\d\s?(kg|t|m|mm|cm|km|km\/h|bar|kW|V|PS|Bh|h|l|U\/min|%)(?![\p{L}])/u;
+  const enNum = (s) => s.replace(/\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+,\d+/g, (m) => m.replace(/\./g, "§").replace(/,/g, ".").replace(/§/g, ","));
+  function vEn(s, noNum) {
+    const core = String(s || "").trim();
+    if (!core || !window.SANISA_GLOSSAR_EN) return s;
+    if (!GL) GL = [...window.SANISA_GLOSSAR_EN].sort((x, y) => y[0].length - x[0].length)
+      .map(([d, e]) => [new RegExp("(?<![\\p{L}\\d])" + d.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\p{L}])", "gu"), e]);
+    const hold = [];
+    let o = core;
+    for (const [r, e] of GL) o = o.replace(r, () => "\u0001" + (hold.push(e) - 1) + "\u0002");
+    o = o.replace(/\u0001(\d+)\u0002/g, (m, i) => hold[+i]);
+    if (!noNum && UNIT.test(core) || /^\d{1,3}(\.\d{3})+$/.test(core)) o = enNum(o);
+    if (/^\p{Lu}/u.test(core)) o = o.charAt(0).toUpperCase() + o.slice(1);
+    return s.replace(core, o);
+  }
+  const trNode = (o, node) => {
+    const v = tr(o);
+    if (v !== o || cur !== "en") return v;
+    const p = node.parentElement;
+    return p && p.closest("[data-vtr]") && !p.closest("[data-vtr-off]") ? vEn(o) : v;
+  };
+
   function applyNode(root) {
     if (!root) return;
     if (root.nodeType === 3) {
       if (!origText.has(root)) origText.set(root, root.nodeValue);
       const o = origText.get(root);
-      const n = cur === "de" ? o : tr(o);
+      const n = cur === "de" ? o : trNode(o, root);
       if (root.nodeValue !== n) root.nodeValue = n;
       return;
     }
@@ -97,7 +121,7 @@
     });
   }
 
-  window.SanisaI18n = { setLang, t: (s) => (cur === "de" ? s : tr(s)), get lang() { return cur; } };
+  window.SanisaI18n = { setLang, t: (s) => (cur === "de" ? s : tr(s)), v: (s, noNum) => (cur !== "en" ? s : tr(s) !== s ? tr(s) : vEn(s, noNum)), get lang() { return cur; } };
   buildSwitch();
   const start = initialLang();
   if (start !== "de") setLang(start);

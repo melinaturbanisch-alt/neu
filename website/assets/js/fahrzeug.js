@@ -168,7 +168,11 @@
     const text = lang() === "en"
       ? (veh.beschreibung_en || t("Please contact us for a detailed description of this vehicle. We are happy to help in English."))
       : (veh.beschreibung || veh.text || "Weitere Informationen zu diesem Fahrzeug erhalten Sie gern auf Anfrage.");
-    $("#vd-text").innerHTML = richText(text);
+    const vtx = (x, noNum) => (lang() === "en" && window.SanisaI18n && window.SanisaI18n.v ? window.SanisaI18n.v(x, noNum) : x);
+    $("#vd-text").innerHTML = richText(lang() === "en" ? text.split("\n").map((l) => vtx(l, true)).join("\n") : text);
+    { const tt = vTitle(veh), tl = vtx(tt);
+      $("#vd-model").textContent = veh.hersteller && tl.startsWith(veh.hersteller) ? tl.slice(veh.hersteller.length).trim() : vtx(veh.modell || "");
+      $("#ask-title").textContent = tl; }
 
     const rows = [
       [t("Kategorie"), t(LABEL[veh.kategorie] || veh.kategorie)], [t("Aufbau / Art"), t(veh.typ || "")], [t("Hersteller"), veh.hersteller], [t("Modell"), veh.modell],
@@ -183,12 +187,14 @@
     $("#vd-specs").innerHTML = rows.map(([l, v]) => `<div><dt>${esc(l)}</dt><dd>${esc(v)}</dd></div>`).join("");
 
     if (!PREVIEW) {
-      document.title = lang() === "en" ? `${title} used for sale | SANISA Germany` : `${title} gebraucht kaufen | SANISA Butzbach`;
-      const facts = [t(veh.typ || ""), veh.ez && `EZ ${ezText(veh.ez)}`, kmT, bhT, leistung, veh.euronorm].filter(Boolean).join(", ");
+      const en = lang() === "en", vt = (x) => (en && window.SanisaI18n && window.SanisaI18n.v ? window.SanisaI18n.v(x) : x);
+      const titleL = vt(title);
+      document.title = en ? `${titleL} used for sale | SANISA Germany` : `${title} gebraucht kaufen | SANISA Butzbach`;
+      const facts = [vt(veh.typ || ""), veh.ez && (en ? `first reg. ${ezText(veh.ez)}` : `EZ ${ezText(veh.ez)}`), vt(kmT), vt(bhT), vt(leistung), veh.euronorm].filter(Boolean).join(", ");
       let md = document.querySelector('meta[name="description"]');
       if (!md) { md = document.createElement("meta"); md.name = "description"; document.head.appendChild(md); }
       md.content = lang() === "en"
-        ? `${title}: ${facts}. View and inquire at SANISA in Butzbach, Germany. Export possible.`
+        ? `${titleL}: ${facts}. View and inquire at SANISA in Butzbach, Germany. Export possible.`
         : `${title}: ${facts}. Jetzt bei SANISA in Butzbach ansehen und anfragen. Export möglich.`;
     }
     const waText = `${t("Hallo SANISA, ich interessiere mich für")}: ${title}\n${location.href}`;
