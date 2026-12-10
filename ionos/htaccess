@@ -4,6 +4,7 @@ DirectoryIndex index.html
 AddDefaultCharset UTF-8
 
 RewriteEngine On
+RewriteBase /
 
 # www -> ohne www
 RewriteCond %{HTTP_HOST} ^www\.sanisa-baumaschinen\.de$ [NC]

@@ -2,4 +2,4 @@ User-agent: *
 Disallow: /admin.html
 Disallow: /login.html
 
-Sitemap: https://sanisa-baumaschinen.de/sitemap.xml
+Sitemap: https://sanisa-baumaschinen.de/sitemap.php

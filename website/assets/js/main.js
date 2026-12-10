@@ -327,7 +327,7 @@ if (teamGrid) {
     .catch(() => {});
 }
 
-/* Formular-Versand: schickt die Angaben an /api/anfrage (E-Mail an SANISA) */
+/* Formular-Versand: schickt die Angaben an anfrage.php (E-Mail an SANISA) */
 const PAGE_T0 = Date.now();
 const tr = (x) => (window.SanisaI18n ? window.SanisaI18n.t(x) : x);
 const shrinkImage = (file) => new Promise((res) => {
@@ -365,7 +365,7 @@ async function sendForm(formular, form, extra = {}) {
       let i = 0;
       for (const f of [...fi.files].slice(0, 10)) { const b = await shrinkImage(f); fd.append("fotos[]", b, `foto-${++i}.${b.type === "image/png" ? "png" : b.type === "image/webp" ? "webp" : "jpg"}`); }
     }
-    const r = await fetch("/api/anfrage", { method: "POST", body: fd });
+    const r = await fetch("anfrage.php", { method: "POST", body: fd });
     const d = await r.json().catch(() => ({}));
     if (!r.ok || !d.ok) throw new Error(d.error || r.status);
   } finally {

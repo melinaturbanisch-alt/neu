@@ -36,7 +36,7 @@
   <script>
     (function () {
       const f = document.getElementById("login-form"), msg = document.getElementById("login-msg");
-      const api = (a, body) => fetch("api/verwaltung?a=" + a, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : {}).then(async (r) => ({ status: r.status, ...(await r.json().catch(() => ({}))) }));
+      const api = (a, body) => fetch("verwaltung.php?a=" + a, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : {}).then(async (r) => ({ status: r.status, ...(await r.json().catch(() => ({}))) }));
       let setup = false;
       const err = (t) => { msg.className = "form-msg err"; msg.textContent = t; };
       api("status").then((s) => {

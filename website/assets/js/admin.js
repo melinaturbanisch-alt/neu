@@ -1,5 +1,5 @@
 // SANISA – Mitarbeiter-Bereich
-// Daten liegen auf dem Webspace (data/*.json), Fotos in assets/uploads. Schnittstelle: api/verwaltung (verwaltung.php)
+// Daten liegen auf dem Webspace (data/*.json), Fotos in assets/uploads. Schnittstelle: verwaltung.php
 (function () {
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -15,7 +15,7 @@
       if (isForm) opt.body = body;
       else { opt.headers["content-type"] = "application/json"; opt.body = JSON.stringify(body); }
     }
-    const r = await fetch("api/verwaltung?a=" + a, opt);
+    const r = await fetch("verwaltung.php?a=" + a, opt);
     const d = await r.json().catch(() => ({}));
     if (r.status === 401) { location.replace("login.html"); throw new Error("login"); }
     if (!r.ok || d.ok === false) throw new Error(d.error || String(r.status));
