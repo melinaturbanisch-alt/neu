@@ -105,6 +105,7 @@
       const sold = v.status === "verkauft";
       return `
       <tr data-id="${esc(v.id)}" class="${sold ? "is-sold" : ""}">
+        <td class="order"><button class="js-top" title="Ganz nach oben">⤒</button><button class="js-up" title="Eins nach oben">▲</button><button class="js-down" title="Eins nach unten">▼</button></td>
         <td><div class="v-thumb">${(v.bilder && v.bilder[0]) || v.bild ? `<img src="${esc((v.bilder && v.bilder[0]) || v.bild)}" alt="">` : ""}</div></td>
         <td><b>${esc(title(v))}</b><small>${esc(v.typ || "")}</small></td>
         <td>${esc(v.kategorie === "Industrie" ? "Industrieanlage" : v.kategorie)}</td>
@@ -115,7 +116,7 @@
         <td class="acts"><button class="js-edit">Bearbeiten</button><button class="js-copy" title="Neues Fahrzeug mit diesen Daten anlegen">Als Vorlage kopieren</button>${sold
           ? '<button class="js-back" title="Wieder auf der Website zeigen">Wieder online</button>'
           : '<button class="js-sell" title="Von der Website nehmen und ins Archiv legen">Verkauft</button>'}<button class="js-del" title="Endgültig löschen">Löschen</button></td>
-      </tr>`; }).join("") || `<tr><td colspan="8" class="empty">Keine Fahrzeuge gefunden.</td></tr>`;
+      </tr>`; }).join("") || `<tr><td colspan="9" class="empty">Keine Fahrzeuge gefunden.</td></tr>`;
   }
   $$("#v-status button").forEach((b) => b.addEventListener("click", () => {
     stFilter = b.dataset.st; $$("#v-status button").forEach((x) => x.classList.toggle("is-active", x === b)); renderVehicles();
@@ -145,9 +146,16 @@
     const i = [...t.parentNode.children].indexOf(t);
     if (i > 0) { photos.unshift(photos.splice(i, 1)[0]); drawThumbs(); toast("Als Titelbild gesetzt."); }
   });
-  $("#v-photos").addEventListener("change", async (e) => {
-    const files = [...e.target.files].slice(0, 20 - photos.length);
-    e.target.value = "";
+  $("#v-photos").addEventListener("change", (e) => { const f = [...e.target.files]; e.target.value = ""; addPhotos(f); });
+  // Fotos per Strg+V / Cmd+V einfügen (z. B. nach „Bild kopieren“)
+  document.addEventListener("paste", (e) => {
+    if (!$("#v-dialog").open) return;
+    const f = [...(e.clipboardData?.files || [])].filter((x) => x.type.startsWith("image/"));
+    if (!f.length) return;
+    e.preventDefault(); addPhotos(f).then(() => setTimeout(pvSend, 300));
+  });
+  async function addPhotos(all) {
+    const files = all.filter((x) => x.type.startsWith("image/")).slice(0, 20 - photos.length);
     if (!files.length) return;
     const sBtn = vForm.querySelector('[type="submit"]');
     if (sBtn) sBtn.disabled = true;
@@ -159,7 +167,7 @@
     }
     if (sBtn) sBtn.disabled = false;
     toast("Fotos hochgeladen. Zum Übernehmen auf „Speichern“ klicken.");
-  });
+  }
 
   function openVehicle(v) {
     editId = v ? v.id : null;
@@ -328,6 +336,18 @@
   $("#v-rows").addEventListener("click", (e) => {
     const tr = e.target.closest("tr[data-id]"); if (!tr) return;
     const v = vehicles.find((x) => x.id === tr.dataset.id);
+    const mv = e.target.closest(".js-top, .js-up, .js-down");
+    if (mv) {
+      const shown = $$("#v-rows tr[data-id]").map((r) => vehicles.find((x) => x.id === r.dataset.id));
+      const i = shown.indexOf(v), top = mv.classList.contains("js-top"), down = mv.classList.contains("js-down");
+      const target = top ? shown[0] : shown[i + (down ? 1 : -1)];
+      if (!target || target === v) return;
+      vehicles.splice(vehicles.indexOf(v), 1);
+      const j = vehicles.indexOf(target);
+      vehicles.splice(down ? j + 1 : j, 0, v);
+      renderVehicles(); save().then((ok) => ok && toast("Reihenfolge gespeichert. So erscheinen die Fahrzeuge auf der Website."));
+      return;
+    }
     if (e.target.closest(".js-edit")) openVehicle(v);
     if (e.target.closest(".js-copy")) copyVehicle(v);
     if (e.target.closest(".js-sell")) { v.status = "verkauft"; v.verkauft_am = today(); renderVehicles(); save().then((ok) => ok && toast("Als verkauft markiert. Das Fahrzeug ist nicht mehr auf der Website und liegt im Archiv.")); }

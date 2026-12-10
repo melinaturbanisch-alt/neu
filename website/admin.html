@@ -9,7 +9,7 @@
   <link rel="icon" href="assets/img/favicon.png">
   <link rel="stylesheet" href="assets/css/fonts.css">
   <link rel="stylesheet" href="assets/css/style.css">
-  <link rel="stylesheet" href="assets/css/admin.css">
+  <link rel="stylesheet" href="assets/css/admin.css?v=3">
 </head>
 <body class="admin-page">
   <aside class="adm-side">
@@ -48,7 +48,7 @@
       <p class="arch-note" id="arch-note" hidden>Verkaufte Fahrzeuge sind auf der Website nicht mehr sichtbar. Wer einen alten Link öffnet, sieht „Verkauft“ und ähnliche Fahrzeuge. Nach 12 Monaten im Archiv werden die Fotos automatisch bis auf das Titelbild entfernt, damit kein Speicherplatz verloren geht.</p>
       <div class="adm-table-wrap">
         <table class="adm-table">
-          <thead><tr><th></th><th>Fahrzeug</th><th>Kategorie</th><th>EZ</th><th>km / Bh</th><th>Preis netto</th><th>Status</th><th></th></tr></thead>
+          <thead><tr><th title="Reihenfolge auf der Website">Reihenf.</th><th></th><th>Fahrzeug</th><th>Kategorie</th><th>EZ</th><th>km / Bh</th><th>Preis netto</th><th>Status</th><th></th></tr></thead>
           <tbody id="v-rows"></tbody>
         </table>
       </div>
@@ -158,7 +158,7 @@
         </div>
         <div class="upload">
           <span class="up-label">Fotos <em class="opt">(das erste ist das Titelbild)</em></span>
-          <label class="dropzone"><input type="file" id="v-photos" accept="image/*" multiple><svg><use href="assets/img/icons.svg#i-doc"/></svg><strong>Fotos hier ablegen oder <u>auswählen</u></strong><small>Am Handy direkt mit der Kamera</small></label>
+          <label class="dropzone"><input type="file" id="v-photos" accept="image/*" multiple><svg><use href="assets/img/icons.svg#i-doc"/></svg><strong>Fotos hier ablegen oder <u>auswählen</u></strong><small>Oder ein kopiertes Bild mit Strg+V (Mac: ⌘+V) einfügen · Am Handy direkt mit der Kamera</small></label>
           <div class="thumbs" id="v-thumbs"></div>
         </div>
       </div>
@@ -208,6 +208,6 @@
   </dialog>
   <div class="adm-toast" id="toast" role="status"></div>
   <script src="assets/js/site-content.js"></script>
-  <script src="assets/js/admin.js?v=2"></script>
+  <script src="assets/js/admin.js?v=3"></script>
 </body>
 </html>

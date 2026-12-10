@@ -191,7 +191,7 @@ function matches(v, skip) {
 }
 
 const SORT = {
-  neu: (a, b) => String(b.datum || "").localeCompare(String(a.datum || "")),
+  neu: (a, b) => vehicles.indexOf(a) - vehicles.indexOf(b), // Reihenfolge wie im Mitarbeiter-Bereich festgelegt
   preis_auf: (a, b) => (a.preis_netto || 1e12) - (b.preis_netto || 1e12),
   preis_ab: (a, b) => (b.preis_netto || 0) - (a.preis_netto || 0),
   km_auf: (a, b) => (a.km ?? 1e12) - (b.km ?? 1e12),

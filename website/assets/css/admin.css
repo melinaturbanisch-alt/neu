@@ -212,3 +212,6 @@
 .linkish:hover { opacity: 1; }
 .login-intro { margin: -4px 0 4px; color: #5b5b63; font-size: .92rem; line-height: 1.5; }
 #v-thumbs .thumb { cursor: pointer; }
+.order { white-space: nowrap; }
+.order button { border: 1px solid #ddd; background: #fff; border-radius: 6px; width: 26px; height: 26px; padding: 0; font-size: .75rem; cursor: pointer; margin-right: 2px; }
+.order button:hover { border-color: var(--ink); }
