@@ -204,7 +204,30 @@ function checkList(box, values, selected, counts, label, name) {
     + (values.length > 6 ? `<button type="button" class="fmore">${open ? "Weniger anzeigen" : `Alle ${values.length} anzeigen`}</button>` : "");
 }
 
+// Selbst angelegte Kategorien (aus dem Mitarbeiter-Bereich) als Filter ergänzen
+function ownCategories() {
+  const box = ($('input[name=kategorie][value="Industrie"]') || {}).closest?.("fieldset");
+  if (!box) return;
+  const fest = ["alle", "LKW", "Baumaschine", "Anhänger", "Industrie"];
+  const en = document.documentElement.lang === "en";
+  const own = [];
+  vehicles.forEach((v) => { if (v.kategorie && !fest.includes(v.kategorie) && !own.some((x) => x.k === v.kategorie)) own.push({ k: v.kategorie, en: v.kategorie_en }); });
+  $$(".fradio.is-own", box).forEach((l) => { if (!own.some((x) => x.k === l.querySelector("input").value)) l.remove(); });
+  own.sort((a, b) => a.k.localeCompare(b.k, "de")).forEach((x) => {
+    let l = $$(".fradio.is-own", box).find((el) => el.querySelector("input").value === x.k);
+    if (!l) {
+      l = document.createElement("label"); l.className = "fradio is-own";
+      l.innerHTML = `<input type="radio" name="kategorie" value="${esc(x.k)}"><span data-no-i18n></span><em data-cnt="${esc(x.k)}"></em>`;
+      box.appendChild(l);
+    }
+    const sp = l.querySelector("span");
+    sp.textContent = en ? (x.en || (window.SanisaI18n && window.SanisaI18n.v ? window.SanisaI18n.v(x.k) : x.k)) : x.k;
+  });
+}
+document.addEventListener("sanisa:lang", ownCategories);
+
 function fillOptions() {
+  ownCategories();
   const ez = $("#f-ez");
   if (ez && ez.options.length <= 1) {
     const now = new Date().getFullYear();

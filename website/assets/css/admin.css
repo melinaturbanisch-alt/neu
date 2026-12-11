@@ -228,3 +228,16 @@
 .damage-box:not(.is-on) .damage-text { display: none; }
 .int-nr { display: inline-block; margin-left: 6px; font-size: .72rem; font-weight: 600; background: #eef0f3; color: #44464d; border-radius: 6px; padding: 1px 6px; vertical-align: 1px; }
 .pill-schaden { background: #fde2e2; color: #991b1b; margin-left: 4px; }
+
+/* Eigene Kategorien */
+.kat-new { border: 1px dashed #c9cbd1; border-radius: 10px; padding: 12px 14px; display: grid; gap: 10px; background: #fafafb; }
+.kat-new-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.kat-card { grid-column: 1 / -1; }
+.kat-hint { margin: -6px 0 12px; font-size: .85rem; color: #5a5a60; line-height: 1.5; }
+.kat-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #f0f0f0; flex-wrap: wrap; }
+.kat-row:last-child { border-bottom: 0; }
+.kat-row b { min-width: 160px; }
+.kat-row small { color: #6b6b72; flex: 1; }
+.kat-row button { border: 1px solid #d6d7db; background: #fff; border-radius: 7px; padding: 4px 10px; font-size: .78rem; cursor: pointer; }
+.kat-row button:hover { border-color: #1f1f24; }
+.kat-row .fix { font-size: .72rem; color: #8a8a90; }

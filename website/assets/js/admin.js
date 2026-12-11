@@ -33,6 +33,24 @@
     team = d.team || [];
     site = { texte: {}, medien: {}, ...(d.site || {}) };
   }
+  /* Kategorien: feste + selbst angelegte (stehen in site.kategorien) */
+  const KAT_FEST = [["LKW", "LKW"], ["Baumaschine", "Baumaschine"], ["Anhänger", "Anhänger / Auflieger"], ["Industrie", "Industrieanlage"]];
+  const katName = (k) => (KAT_FEST.find((x) => x[0] === k) || [k, k])[1];
+  const katEigene = () => {
+    const list = (site.kategorien || []).filter((x) => x && x.name);
+    vehicles.forEach((v) => { if (v.kategorie && !KAT_FEST.some((x) => x[0] === v.kategorie) && !list.some((x) => x.name === v.kategorie)) list.push({ name: v.kategorie, en: v.kategorie_en || "" }); });
+    return list;
+  };
+  const katEn = (k) => ((site.kategorien || []).find((x) => x.name === k) || {}).en || "";
+  function katSelects() {
+    const all = [...KAT_FEST, ...katEigene().map((x) => [x.name, x.name])];
+    const fsel = $("#v-filter"), fv = fsel.value;
+    fsel.innerHTML = `<option value="">Alle Kategorien</option>` + all.map(([k, n]) => `<option value="${esc(k)}">${esc(n)}</option>`).join("");
+    fsel.value = all.some((x) => x[0] === fv) ? fv : "";
+    const s = vForm.kategorie, cur = s.value;
+    s.innerHTML = all.map(([k, n]) => `<option value="${esc(k)}">${esc(n)}</option>`).join("") + `<option value="__neu">+ Neue Kategorie …</option>`;
+    if (all.some((x) => x[0] === cur)) s.value = cur;
+  }
   // Speichert Fahrzeuge und Team (und optional die Startseiten-Inhalte) auf dem Server
   async function save(withSite) {
     try {
@@ -108,7 +126,7 @@
         <td class="order"><button class="js-top" title="Ganz nach oben">⤒</button><button class="js-up" title="Eins nach oben">▲</button><button class="js-down" title="Eins nach unten">▼</button></td>
         <td><div class="v-thumb">${(v.bilder && v.bilder[0]) || v.bild ? `<img src="${esc((v.bilder && v.bilder[0]) || v.bild)}" alt="">` : ""}</div></td>
         <td><b>${esc(title(v))}</b>${v.interne_nr ? `<span class="int-nr" title="Interne Nummer">Nr. ${esc(v.interne_nr)}</span>` : ""}<small>${esc(v.typ || "")}</small></td>
-        <td>${esc(v.kategorie === "Industrie" ? "Industrieanlage" : v.kategorie === "Anhänger" ? "Anhänger / Auflieger" : v.kategorie)}</td>
+        <td>${esc(katName(v.kategorie))}</td>
         <td>${esc(ezTxt(v.ez))}</td>
         <td>${v.km != null ? nf.format(v.km) + " km" : v.stunden != null ? nf.format(v.stunden) + " Bh" : "–"}</td>
         <td>${v.preis_netto ? nf.format(v.preis_netto) + " €" : "<span class='muted'>auf Anfrage</span>"}</td>
@@ -117,6 +135,7 @@
           ? '<button class="js-back" title="Wieder auf der Website zeigen">Wieder online</button>'
           : '<button class="js-sell" title="Von der Website nehmen und ins Archiv legen">Verkauft</button>'}<button class="js-del" title="Endgültig löschen">Löschen</button></td>
       </tr>`; }).join("") || `<tr><td colspan="9" class="empty">Keine Fahrzeuge gefunden.</td></tr>`;
+    renderKat();
   }
   $$("#v-status button").forEach((b) => b.addEventListener("click", () => {
     stFilter = b.dataset.st; $$("#v-status button").forEach((x) => x.classList.toggle("is-active", x === b)); renderVehicles();
@@ -212,14 +231,43 @@
 
   const dmgToggle = () => vForm.querySelector(".damage-box").classList.toggle("is-on", vForm.beschaedigt.checked);
   vForm.beschaedigt.addEventListener("change", () => { dmgToggle(); if (vForm.beschaedigt.checked) vForm.schaden.focus(); });
+  let katPrev = "LKW";
+  vForm.kategorie.addEventListener("change", () => {
+    if (vForm.kategorie.value === "__neu") {
+      vForm.kategorie.value = katPrev;
+      $("#kat-new").hidden = false; $("#kat-name").value = ""; $("#kat-en").value = ""; $("#kat-name").focus();
+    } else katPrev = vForm.kategorie.value;
+  });
+  $("#kat-cancel").addEventListener("click", () => { $("#kat-new").hidden = true; });
+  $("#kat-name").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("#kat-add").click(); } });
+  $("#kat-en").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("#kat-add").click(); } });
+  $("#kat-add").addEventListener("click", async () => {
+    const name = $("#kat-name").value.trim().replace(/\s+/g, " "), en = $("#kat-en").value.trim();
+    if (!name) { $("#kat-name").focus(); return; }
+    const vorhanden = [...KAT_FEST.map((x) => x[0]), ...KAT_FEST.map((x) => x[1]), ...katEigene().map((x) => x.name)]
+      .find((x) => x.toLowerCase() === name.toLowerCase());
+    if (vorhanden) {
+      const k = (KAT_FEST.find((x) => x[0] === vorhanden || x[1] === vorhanden) || [vorhanden])[0];
+      vForm.kategorie.value = k; katPrev = k; $("#kat-new").hidden = true;
+      toast("Diese Kategorie gibt es schon. Sie ist jetzt ausgewählt."); return;
+    }
+    site.kategorien = [...(site.kategorien || []), { name, en }];
+    katSelects(); vForm.kategorie.value = name; katPrev = name; $("#kat-new").hidden = true;
+    renderKat();
+    if (await save(true)) toast(`Kategorie „${name}“ angelegt. Sie erscheint auf der Website, sobald ein Fahrzeug darin ist.`);
+    pvSend();
+  });
   const HU_RE = /^\s*(HU|TÜV)(\s*\/\s*(HU|TÜV))?\s*$/i;
   function openVehicle(v) {
     editId = v ? v.id : null;
     $("#v-title").textContent = v ? "Fahrzeug bearbeiten" : "Fahrzeug anlegen";
     vForm.reset();
+    katSelects(); $("#kat-new").hidden = true; katPrev = "LKW";
     const d = v || { kategorie: "LKW", status: "aktiv" };
     ["kategorie", "typ", "hersteller", "modell", "titel", "ez", "ps", "kw", "baujahr", "km", "stunden", "getriebe", "kraftstoff", "euronorm", "achsen", "radformel", "federung", "fahrerhaus", "radstand", "laderaum", "ladeflaeche", "zgg_kg", "leergewicht_kg", "nutzlast_kg", "einsatzgewicht_kg", "preis_netto", "interne_nr", "hu", "schaden", "text", "beschreibung", "beschreibung_en", "youtube", "status"].forEach((n) => { if (vForm[n]) vForm[n].value = d[n] ?? ""; });
     vForm.beschaedigt.checked = !!d.beschaedigt; dmgToggle();
+    if (d.kategorie && ![...vForm.kategorie.options].some((o) => o.value === d.kategorie)) vForm.kategorie.add(new Option(d.kategorie, d.kategorie), vForm.kategorie.options.length - 1);
+    vForm.kategorie.value = d.kategorie || "LKW"; katPrev = vForm.kategorie.value;
     vForm.ausstattung.value = (d.ausstattung || []).join("\n");
     // Alte Einträge „HU/TÜV: 10/2027“ aus „Weitere Daten“ in das eigene TÜV/HU-Feld übernehmen
     let ext = d.extra || [];
@@ -298,7 +346,7 @@
   function collect() {
     const num = (n) => (vForm[n].value === "" ? null : +vForm[n].value);
     return {
-      kategorie: vForm.kategorie.value, typ: vForm.typ.value.trim(), hersteller: vForm.hersteller.value.trim(), modell: vForm.modell.value.trim(),
+      kategorie: vForm.kategorie.value, kategorie_en: katEn(vForm.kategorie.value), typ: vForm.typ.value.trim(), hersteller: vForm.hersteller.value.trim(), modell: vForm.modell.value.trim(),
       titel: vForm.titel.value.trim(), ez: vForm.ez.value, ps: num("ps"), km: num("km"), stunden: num("stunden"),
       getriebe: vForm.getriebe.value || null, kraftstoff: vForm.kraftstoff.value || null, euronorm: vForm.euronorm.value.trim() || null, achsen: num("achsen"),
       kw: num("kw"), baujahr: num("baujahr"), radformel: vForm.radformel.value.trim(), federung: vForm.federung.value.trim(), fahrerhaus: vForm.fahrerhaus.value.trim(),
@@ -477,6 +525,35 @@
   });
 
 
+  /* ---------- Kategorien verwalten ---------- */
+  function renderKat() {
+    const box = $("#kat-list"); if (!box) return;
+    const n = (k) => vehicles.filter((v) => v.kategorie === k).length;
+    const fest = KAT_FEST.map(([k, name]) => `<div class="kat-row"><b>${esc(name)}</b><small>${n(k)} Fahrzeug(e)</small><span class="fix">fest</span></div>`).join("");
+    const eigene = katEigene().map((x) => `<div class="kat-row" data-k="${esc(x.name)}"><b>${esc(x.name)}</b><small>${x.en ? `Englisch: ${esc(x.en)} · ` : ""}${n(x.name)} Fahrzeug(e)</small><button type="button" class="js-kren">Umbenennen</button><button type="button" class="js-kdel">Löschen</button></div>`).join("");
+    box.innerHTML = fest + eigene;
+  }
+  $("#kat-list").addEventListener("click", async (e) => {
+    const row = e.target.closest(".kat-row[data-k]"); if (!row) return;
+    const k = row.dataset.k, list = katEigene(), it = list.find((x) => x.name === k);
+    if (e.target.closest(".js-kdel")) {
+      const n = vehicles.filter((v) => v.kategorie === k).length;
+      if (n) { toast(`Noch ${n} Fahrzeug(e) in „${k}“. Bitte diese erst einer anderen Kategorie zuordnen.`); return; }
+      if (!confirm(`Kategorie „${k}“ löschen?`)) return;
+      site.kategorien = list.filter((x) => x.name !== k);
+    }
+    if (e.target.closest(".js-kren")) {
+      const neu = (prompt("Neuer Name der Kategorie:", k) || "").trim().replace(/\s+/g, " ");
+      if (!neu) return;
+      const en = (prompt("Name auf Englisch (optional):", it.en || "") ?? it.en ?? "").trim();
+      if (neu !== k && [...KAT_FEST.flat(), ...list.map((x) => x.name)].some((x) => x.toLowerCase() === neu.toLowerCase())) { toast("Diesen Namen gibt es schon."); return; }
+      site.kategorien = list.map((x) => (x.name === k ? { name: neu, en } : x));
+      vehicles.forEach((v) => { if (v.kategorie === k) { v.kategorie = neu; v.kategorie_en = en; } });
+    }
+    renderKat(); katSelects(); renderVehicles();
+    if (await save(true)) toast("Kategorien gespeichert. Die Website ist aktuell.");
+  });
+
   /* ---------- Website (Bilder, Video, Texte) ---------- */
   const S = window.SanisaSite;
   let siteDefaults = {}, origMedia = {};
@@ -557,6 +634,6 @@
   });
   if (location.hash === "#website") $('.adm-nav [data-view="website"]').click();
 
-  function renderAll() { tidyArchive(); renderVehicles(); renderTeam(); renderSiteFields(); renderSiteMedia(); }
+  function renderAll() { tidyArchive(); katSelects(); renderVehicles(); renderTeam(); renderSiteFields(); renderSiteMedia(); }
   Promise.all([load(), loadSiteDefaults()]).then(renderAll).catch((e) => { if (e.message !== "login") toast("Daten konnten nicht geladen werden. Bitte Seite neu laden."); });
 })();

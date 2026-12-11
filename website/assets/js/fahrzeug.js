@@ -187,7 +187,7 @@
       $("#ask-title").textContent = tl; }
 
     const rows = [
-      [t("Kategorie"), t(LABEL[veh.kategorie] || veh.kategorie)], [t("Aufbau / Art"), t(veh.typ || "")], [t("Hersteller"), veh.hersteller], [t("Modell"), veh.modell],
+      [t("Kategorie"), LABEL[veh.kategorie] ? t(LABEL[veh.kategorie]) : (lang() === "en" && veh.kategorie_en) || veh.kategorie], [t("Aufbau / Art"), t(veh.typ || "")], [t("Hersteller"), veh.hersteller], [t("Modell"), veh.modell],
       [t("Erstzulassung"), ezText(veh.ez)], [t("Baujahr"), veh.baujahr], [t("Kilometerstand"), kmT], [t("Betriebsstunden"), bhT], [t("Leistung"), leistung],
       [t("Getriebe"), veh.getriebe && t(veh.getriebe)], [t("Kraftstoff"), veh.kraftstoff && t(veh.kraftstoff)], [t("Schadstoffklasse"), veh.euronorm],
       [t("Achsen"), veh.achsen], [t("Radformel"), veh.radformel], [t("Federung"), veh.federung], [t("Fahrerhaus"), veh.fahrerhaus && t(veh.fahrerhaus)],

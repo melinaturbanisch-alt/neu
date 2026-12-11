@@ -9,7 +9,7 @@
   <link rel="icon" href="assets/img/favicon.png">
   <link rel="stylesheet" href="assets/css/fonts.css">
   <link rel="stylesheet" href="assets/css/style.css?v=6">
-  <link rel="stylesheet" href="assets/css/admin.css?v=6">
+  <link rel="stylesheet" href="assets/css/admin.css?v=8">
 </head>
 <body class="admin-page">
   <aside class="adm-side">
@@ -71,6 +71,11 @@
         <div class="adm-head-actions"><a class="btn btn-yellow f-call" href="index.html" target="_blank" rel="noopener"><svg><use href="assets/img/icons.svg#i-globe"/></svg>Website ansehen</a></div>
       </header>
       <div class="site-grid">
+        <div class="site-card kat-card">
+          <h2>Fahrzeug-Kategorien</h2>
+          <p class="kat-hint">Neue Kategorien legst du direkt beim Fahrzeug an: Bei „Kategorie“ ganz unten auf <b>„+ Neue Kategorie …“</b>. Hier kannst du sie umbenennen oder löschen.</p>
+          <div id="kat-list"></div>
+        </div>
         <div class="site-card">
           <h2>Bilder &amp; Video</h2>
           <div id="site-media"></div>
@@ -92,6 +97,13 @@
         <div class="row">
           <label>Kategorie<select name="kategorie"><option>LKW</option><option>Baumaschine</option><option value="Anhänger">Anhänger / Auflieger</option><option value="Industrie">Industrieanlage</option></select></label>
           <label>Aufbau / Art<input name="typ" placeholder="z. B. Sattelzugmaschine, Radlader"></label>
+        </div>
+        <div class="kat-new" id="kat-new" hidden>
+          <div class="row">
+            <label>Name der neuen Kategorie<input id="kat-name" maxlength="40" placeholder="z. B. Kran, Stapler, Transporter"></label>
+            <label><span>Auf Englisch <em class="opt">(optional)</em></span><input id="kat-en" maxlength="40" placeholder="z. B. Cranes"></label>
+          </div>
+          <div class="kat-new-actions"><button type="button" class="btn btn-dark btn-sm" id="kat-add">Kategorie anlegen</button><button type="button" class="btn btn-ghost-dark btn-sm" id="kat-cancel">Abbrechen</button></div>
         </div>
         <div class="row">
           <label>Hersteller<input name="hersteller" required placeholder="z. B. MAN"></label>
@@ -221,6 +233,6 @@
   </dialog>
   <div class="adm-toast" id="toast" role="status"></div>
   <script src="assets/js/site-content.js?v=5"></script>
-  <script src="assets/js/admin.js?v=7"></script>
+  <script src="assets/js/admin.js?v=8"></script>
 </body>
 </html>
