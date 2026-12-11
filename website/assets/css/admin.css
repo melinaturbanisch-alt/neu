@@ -220,3 +220,11 @@
 .paste-box:empty::before { content: "Hier klicken, dann Rechtsklick → Einfügen oder ⌘+V / Strg+V"; }
 .paste-box:focus { outline: none; border-color: var(--yellow, #f5c518); }
 .paste-box * { display: none; }
+
+/* Beschädigtes Fahrzeug */
+.damage-box { border: 1px solid #f1c7c7; background: #fff6f6; border-radius: 10px; padding: 12px 14px; display: grid; gap: 10px; }
+.damage-box .check { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.damage-box .check input { width: 18px; height: 18px; margin: 0; accent-color: #b91c1c; }
+.damage-box:not(.is-on) .damage-text { display: none; }
+.int-nr { display: inline-block; margin-left: 6px; font-size: .72rem; font-weight: 600; background: #eef0f3; color: #44464d; border-radius: 6px; padding: 1px 6px; vertical-align: 1px; }
+.pill-schaden { background: #fde2e2; color: #991b1b; margin-left: 4px; }

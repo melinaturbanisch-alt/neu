@@ -8,8 +8,8 @@
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/img/favicon.png">
   <link rel="stylesheet" href="assets/css/fonts.css">
-  <link rel="stylesheet" href="assets/css/style.css">
-  <link rel="stylesheet" href="assets/css/admin.css?v=4">
+  <link rel="stylesheet" href="assets/css/style.css?v=6">
+  <link rel="stylesheet" href="assets/css/admin.css?v=6">
 </head>
 <body class="admin-page">
   <aside class="adm-side">
@@ -37,7 +37,7 @@
       </header>
       <div class="adm-toolbar">
         <label class="stock-search"><svg><use href="assets/img/icons.svg#i-search"/></svg><input type="search" id="v-search" placeholder="Suchen …"></label>
-        <select id="v-filter"><option value="">Alle Kategorien</option><option>LKW</option><option>Baumaschine</option><option>Industrie</option></select>
+        <select id="v-filter"><option value="">Alle Kategorien</option><option>LKW</option><option>Baumaschine</option><option value="Anhänger">Anhänger / Auflieger</option><option value="Industrie">Industrieanlage</option></select>
         <div class="st-seg" id="v-status" role="group" aria-label="Status">
           <button type="button" data-st="bestand" class="is-active">Im Bestand <em></em></button>
           <button type="button" data-st="reserviert">Reserviert <em></em></button>
@@ -90,12 +90,16 @@
       <header><h2 id="v-title">Fahrzeug anlegen</h2><div class="hd-actions"><button type="button" class="btn btn-ghost-dark btn-sm" id="v-prev-toggle"><svg><use href="assets/img/icons.svg#i-search"/></svg>Vorschau</button><button type="button" class="x js-close" aria-label="Schließen">×</button></div></header>
       <div class="dlg-body">
         <div class="row">
-          <label>Kategorie<select name="kategorie"><option>LKW</option><option>Baumaschine</option><option value="Industrie">Industrieanlage</option></select></label>
+          <label>Kategorie<select name="kategorie"><option>LKW</option><option>Baumaschine</option><option value="Anhänger">Anhänger / Auflieger</option><option value="Industrie">Industrieanlage</option></select></label>
           <label>Aufbau / Art<input name="typ" placeholder="z. B. Sattelzugmaschine, Radlader"></label>
         </div>
         <div class="row">
           <label>Hersteller<input name="hersteller" required placeholder="z. B. MAN"></label>
           <label>Modell<input name="modell" placeholder="z. B. TGS 26.400"></label>
+        </div>
+        <div class="row">
+          <label><span>Interne Nummer <em class="opt">(nur intern, steht in der Anfrage-Mail)</em></span><input name="interne_nr" maxlength="40" placeholder="z. B. 2417"></label>
+          <label><span>HU gültig bis <em class="opt">(optional)</em></span><input name="hu" type="month"></label>
         </div>
         <label><span>Titel auf der Website <em class="opt">(optional, sonst Hersteller + Modell)</em></span><input name="titel"></label>
         <div class="row">
@@ -130,7 +134,11 @@
           </div>
           <div class="row">
             <label>Laderaum (L × B × H)<input name="laderaum" placeholder="z. B. 7,10 × 2,30 × 2,00 m"></label>
+            <label>Ladefläche (L × B)<input name="ladeflaeche" placeholder="z. B. 13,60 × 2,48 m"></label>
+          </div>
+          <div class="row">
             <label>Zul. Gesamtgewicht (kg)<input name="zgg_kg" type="number" min="0"></label>
+            <span></span>
           </div>
           <div class="row">
             <label>Leergewicht (kg)<input name="leergewicht_kg" type="number" min="0"></label>
@@ -139,6 +147,10 @@
           <label><span>Weitere technische Daten <em class="opt">(je Zeile „Bezeichnung: Wert“, z. B. Tragkraft max.: 3.830 kg)</em></span><textarea name="extra" rows="4" placeholder="Tragkraft max.: 3.830 kg&#10;Max. Hubhöhe: 16,8 m&#10;Löffelbreite: 1.200 mm"></textarea></label>
           <label>Einsatzgewicht (kg, bei Maschinen)<input name="einsatzgewicht_kg" type="number" min="0"></label>
         </details>
+        <div class="damage-box">
+          <label class="check"><input type="checkbox" name="beschaedigt"> <b>Beschädigtes Fahrzeug</b></label>
+          <label class="damage-text"><span>Was ist beschädigt? <em class="opt">(wird auf der Website angezeigt)</em></span><textarea name="schaden" rows="2" placeholder="z. B. Unfallschaden vorne rechts, Motor dreht nicht"></textarea></label>
+        </div>
         <label><span>Ausstattung <em class="opt">(eine pro Zeile)</em></span><textarea name="ausstattung" rows="4" placeholder="Scheckheftgepflegt&#10;Klimaanlage&#10;Standheizung"></textarea></label>
         <label><span>Preis netto (€) <em class="opt">(nur intern, wird nicht angezeigt)</em></span><input name="preis_netto" type="number" min="0" step="100"></label>
         <div class="tpl-box">
@@ -209,6 +221,6 @@
   </dialog>
   <div class="adm-toast" id="toast" role="status"></div>
   <script src="assets/js/site-content.js?v=5"></script>
-  <script src="assets/js/admin.js?v=5"></script>
+  <script src="assets/js/admin.js?v=6"></script>
 </body>
 </html>

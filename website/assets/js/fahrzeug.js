@@ -119,6 +119,7 @@
     try {
       await window.SanisaSend.sendForm("fahrzeug", form, veh ? {
         fahrzeug: `${vTitle(veh)} (Nr. ${veh.id})`,
+        fahrzeug_id: veh.id,
         fahrzeug_link: `${location.origin}/fahrzeug?id=${encodeURIComponent(veh.id)}`,
       } : {});
     } catch {
@@ -139,7 +140,8 @@
     const kg = (n) => (n ? `${fmt.format(n)} kg` : "");
 
     const extra = (veh.extra || []).filter((x) => x && x[0] && x[1]);
-    const lkw = veh.kategorie === "LKW";
+    const lkw = veh.kategorie === "LKW" || veh.kategorie === "Anhänger";
+    const huT = veh.hu ? ezText(veh.hu) : "";
     const gewLabel = lkw ? t("Zul. Gesamtgewicht") : t("Einsatzgewicht");
     const gewVal = veh.zgg_kg ? kg(veh.zgg_kg) : veh.einsatzgewicht_kg ? kg(veh.einsatzgewicht_kg) : veh.gewicht ? `${fmt.format(veh.gewicht)} t` : "";
     $("#vd-facts").innerHTML = [
@@ -155,12 +157,19 @@
       veh.getriebe && ["i-wrench", t("Getriebe"), t(veh.getriebe)],
       veh.kraftstoff && ["i-flag", t("Kraftstoff"), t(veh.kraftstoff)],
       veh.euronorm && ["i-globe", t("Schadstoffklasse"), veh.euronorm],
+      huT && ["i-calendar", t("HU gültig bis"), huT],
+      veh.ladeflaeche && ["i-doc", t("Ladefläche"), veh.ladeflaeche],
       (veh.achsen || veh.radformel) && ["i-truck", t("Achsen"), [veh.achsen, veh.radformel && `(${veh.radformel})`].filter(Boolean).join(" ")],
       gewVal && ["i-doc", gewLabel, gewVal],
       ...extra.map((x) => ["i-check", t(x[0]), x[1]]),
     ].filter(Boolean).slice(0, 8);
     $("#vd-tiles").innerHTML = tiles.map(([ic, l, v]) => `<div class="vd-tile"><svg><use href="${SPRITE}#${ic}"/></svg><span>${esc(l)}</span><b>${esc(v)}</b></div>`).join("");
 
+    $$(".vd-damage").forEach((el) => el.remove());
+    if (veh.beschaedigt) {
+      const sch = veh.schaden ? (lang() === "en" && window.SanisaI18n && window.SanisaI18n.v ? window.SanisaI18n.v(veh.schaden, true) : veh.schaden) : "";
+      $(".vd-card").insertAdjacentHTML("afterbegin", `<div class="vd-damage" data-vtr-off><b>${esc(t("Beschädigtes Fahrzeug"))}</b><p>${sch ? esc(sch) + "<br>" : ""}${esc(t("Details zum Schaden erhalten Sie gern auf Anfrage."))}</p></div>`);
+    }
     const aus = (veh.ausstattung || []).filter(Boolean).map((a) => t(a));
     $("#vd-aus").innerHTML = aus.map((a) => `<li><svg><use href="${SPRITE}#i-check"/></svg>${esc(a)}</li>`).join("");
     $("#vd-aus-wrap").hidden = !aus.length;
@@ -179,7 +188,8 @@
       [t("Erstzulassung"), ezText(veh.ez)], [t("Baujahr"), veh.baujahr], [t("Kilometerstand"), kmT], [t("Betriebsstunden"), bhT], [t("Leistung"), leistung],
       [t("Getriebe"), veh.getriebe && t(veh.getriebe)], [t("Kraftstoff"), veh.kraftstoff && t(veh.kraftstoff)], [t("Schadstoffklasse"), veh.euronorm],
       [t("Achsen"), veh.achsen], [t("Radformel"), veh.radformel], [t("Federung"), veh.federung], [t("Fahrerhaus"), veh.fahrerhaus && t(veh.fahrerhaus)],
-      [t("Radstand"), veh.radstand], [t("Laderaum (L × B × H)"), veh.laderaum],
+      [t("HU gültig bis"), huT], [t("Radstand"), veh.radstand], [t("Laderaum (L × B × H)"), veh.laderaum], [t("Ladefläche (L × B)"), veh.ladeflaeche],
+      [t("Zustand"), veh.beschaedigt ? t("Beschädigt") : ""],
       [gewLabel, gewVal],
       [t("Leergewicht"), kg(veh.leergewicht_kg)], [t("Nutzlast"), kg(veh.nutzlast_kg)],
       ...extra.map((x) => [t(x[0]), x[1]]), [t("Standort"), "35510 Butzbach"],

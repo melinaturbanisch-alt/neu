@@ -21,7 +21,7 @@ const BESCHRIFTUNG = [
     'email' => 'E-Mail', 'kontaktweg' => 'Bevorzugter Kontaktweg', 'wunsch' => 'Interesse an', 'fahrzeug' => 'Fahrzeug',
     'fahrzeug_link' => 'Link zum Fahrzeug', 'nachricht' => 'Nachricht', 'sprache' => 'Sprache der Website',
 ];
-const AUSLASSEN = ['formular', 'website', 't', 'dsgvo', 'seite'];
+const AUSLASSEN = ['formular', 'website', 't', 'dsgvo', 'seite', 'fahrzeug_id'];
 
 function antwort($code, $daten) { http_response_code($code); echo json_encode($daten); exit; }
 
@@ -51,6 +51,13 @@ usort($schluessel, function ($a, $b) use ($reihenfolge) {
     return ($ia === false ? 99 : $ia) <=> ($ib === false ? 99 : $ib);
 });
 $zeilen = [];
+// Fahrzeug-Anfrage: interne Nummer aus dem Mitarbeiter-Bereich dazuschreiben (steht nicht öffentlich auf der Website)
+$interneNr = '';
+if (($_POST['formular'] ?? '') === 'fahrzeug' && ($fid = (string)($_POST['fahrzeug_id'] ?? '')) !== '') {
+    $intern = json_decode(@file_get_contents(__DIR__ . '/intern/fahrzeuge-intern.json'), true) ?: [];
+    $interneNr = str_replace(["\r", "\n"], ' ', trim((string)($intern[$fid]['interne_nr'] ?? '')));
+    if ($interneNr !== '') $zeilen[] = "Interne Nummer: $interneNr";
+}
 foreach ($schluessel as $k) {
     $v = $wert($k);
     if ($v === '') continue;
@@ -86,7 +93,7 @@ if ($_POST['formular'] === 'ankauf') {
     $was = trim(implode(' ', array_filter([$wert('art'), $wert('hersteller'), $wert('modell')], 'strlen')));
     if ($was !== '') $betreff .= ": $was";
 } elseif ($_POST['formular'] === 'fahrzeug') {
-    if ($wert('fahrzeug') !== '') $betreff .= ': ' . $wert('fahrzeug');
+    if ($wert('fahrzeug') !== '') $betreff .= ': ' . ($interneNr !== '' ? "[$interneNr] " : '') . $wert('fahrzeug');
 } elseif ($wert('anliegen') !== '') {
     $betreff .= ': ' . $wert('anliegen');
 }

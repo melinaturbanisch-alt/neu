@@ -97,7 +97,7 @@
   const dmy = (d) => (d ? d.split("-").reverse().join(".") : "");
   function renderVehicles() {
     const q = $("#v-search").value.trim().toLowerCase(), k = $("#v-filter").value;
-    const list = vehicles.filter((v) => stOk(v, stFilter) && (!k || v.kategorie === k) && (!q || (title(v) + " " + (v.typ || "")).toLowerCase().includes(q)));
+    const list = vehicles.filter((v) => stOk(v, stFilter) && (!k || v.kategorie === k) && (!q || (title(v) + " " + (v.typ || "") + " " + (v.interne_nr || "")).toLowerCase().includes(q)));
     $("#v-count").textContent = vehicles.filter((v) => v.status !== "verkauft").length;
     $$("#v-status button").forEach((b) => { $("em", b).textContent = vehicles.filter((v) => stOk(v, b.dataset.st)).length; });
     $("#arch-note").hidden = stFilter !== "verkauft";
@@ -107,12 +107,12 @@
       <tr data-id="${esc(v.id)}" class="${sold ? "is-sold" : ""}">
         <td class="order"><button class="js-top" title="Ganz nach oben">⤒</button><button class="js-up" title="Eins nach oben">▲</button><button class="js-down" title="Eins nach unten">▼</button></td>
         <td><div class="v-thumb">${(v.bilder && v.bilder[0]) || v.bild ? `<img src="${esc((v.bilder && v.bilder[0]) || v.bild)}" alt="">` : ""}</div></td>
-        <td><b>${esc(title(v))}</b><small>${esc(v.typ || "")}</small></td>
-        <td>${esc(v.kategorie === "Industrie" ? "Industrieanlage" : v.kategorie)}</td>
+        <td><b>${esc(title(v))}</b>${v.interne_nr ? `<span class="int-nr" title="Interne Nummer">Nr. ${esc(v.interne_nr)}</span>` : ""}<small>${esc(v.typ || "")}</small></td>
+        <td>${esc(v.kategorie === "Industrie" ? "Industrieanlage" : v.kategorie === "Anhänger" ? "Anhänger / Auflieger" : v.kategorie)}</td>
         <td>${esc(ezTxt(v.ez))}</td>
         <td>${v.km != null ? nf.format(v.km) + " km" : v.stunden != null ? nf.format(v.stunden) + " Bh" : "–"}</td>
         <td>${v.preis_netto ? nf.format(v.preis_netto) + " €" : "<span class='muted'>auf Anfrage</span>"}</td>
-        <td><span class="pill pill-${esc(v.status || "aktiv")}">${STATUS[v.status || "aktiv"]}</span>${sold && v.verkauft_am ? `<span class="sold-date">am ${esc(dmy(v.verkauft_am))}</span>` : ""}</td>
+        <td><span class="pill pill-${esc(v.status || "aktiv")}">${STATUS[v.status || "aktiv"]}</span>${v.beschaedigt ? '<span class="pill pill-schaden">Beschädigt</span>' : ""}${sold && v.verkauft_am ? `<span class="sold-date">am ${esc(dmy(v.verkauft_am))}</span>` : ""}</td>
         <td class="acts"><button class="js-edit">Bearbeiten</button><button class="js-copy" title="Neues Fahrzeug mit diesen Daten anlegen">Als Vorlage kopieren</button>${sold
           ? '<button class="js-back" title="Wieder auf der Website zeigen">Wieder online</button>'
           : '<button class="js-sell" title="Von der Website nehmen und ins Archiv legen">Verkauft</button>'}<button class="js-del" title="Endgültig löschen">Löschen</button></td>
@@ -210,12 +210,15 @@
     toast("Fotos hochgeladen. Zum Übernehmen auf „Speichern“ klicken.");
   }
 
+  const dmgToggle = () => vForm.querySelector(".damage-box").classList.toggle("is-on", vForm.beschaedigt.checked);
+  vForm.beschaedigt.addEventListener("change", () => { dmgToggle(); if (vForm.beschaedigt.checked) vForm.schaden.focus(); });
   function openVehicle(v) {
     editId = v ? v.id : null;
     $("#v-title").textContent = v ? "Fahrzeug bearbeiten" : "Fahrzeug anlegen";
     vForm.reset();
     const d = v || { kategorie: "LKW", status: "aktiv" };
-    ["kategorie", "typ", "hersteller", "modell", "titel", "ez", "ps", "kw", "baujahr", "km", "stunden", "getriebe", "kraftstoff", "euronorm", "achsen", "radformel", "federung", "fahrerhaus", "radstand", "laderaum", "zgg_kg", "leergewicht_kg", "nutzlast_kg", "einsatzgewicht_kg", "preis_netto", "text", "beschreibung", "beschreibung_en", "youtube", "status"].forEach((n) => { if (vForm[n]) vForm[n].value = d[n] ?? ""; });
+    ["kategorie", "typ", "hersteller", "modell", "titel", "ez", "ps", "kw", "baujahr", "km", "stunden", "getriebe", "kraftstoff", "euronorm", "achsen", "radformel", "federung", "fahrerhaus", "radstand", "laderaum", "ladeflaeche", "zgg_kg", "leergewicht_kg", "nutzlast_kg", "einsatzgewicht_kg", "preis_netto", "interne_nr", "hu", "schaden", "text", "beschreibung", "beschreibung_en", "youtube", "status"].forEach((n) => { if (vForm[n]) vForm[n].value = d[n] ?? ""; });
+    vForm.beschaedigt.checked = !!d.beschaedigt; dmgToggle();
     vForm.ausstattung.value = (d.ausstattung || []).join("\n");
     vForm.extra.value = (d.extra || []).map((x) => `${x[0]}: ${x[1]}`).join("\n");
     if (!vForm.beschreibung.value && d.text) vForm.beschreibung.value = d.text;
@@ -239,7 +242,8 @@
     const typ = f("typ"), ez = f("ez"), jahr = n("baujahr") || (ez ? +ez.slice(0, 4) : null);
     const ezT = ez ? `${ez.slice(5, 7)}/${ez.slice(0, 4)}` : "";
     const ps = n("ps"), kw = n("kw"), km = n("km"), bh = n("stunden"), gt = f("getriebe");
-    const lkw = vForm.kategorie.value === "LKW";
+    const kat = vForm.kategorie.value, lkw = kat === "LKW", anh = kat === "Anhänger";
+    const derDe = lkw ? "Der LKW" : anh ? "Der Anhänger" : "Die Maschine", derEn = lkw ? "truck" : anh ? "trailer" : "machine";
     const enNum = (x) => new Intl.NumberFormat("en-GB").format(x);
     const aus = f("ausstattung").split("\n").map((x) => x.trim()).filter(Boolean);
     const de = [], en = [];
@@ -248,21 +252,27 @@
     en.push(`${name}${typ ? ` ${EN[typ] || typ}` : ""}.${jahr ? ` Year ${jahr}` : ""}${ezT ? `, first registration ${ezT}` : ""}${jahr || ezT ? "." : ""}`);
     // 2 Technik
     const d2 = [], e2 = [];
-    if (ps) { d2.push(`${lkw ? "Der LKW" : "Die Maschine"} hat ${ps} PS${kw ? ` (${kw} kW)` : ""}${gt ? ` und ${gt === "Automatik" ? "ein Automatikgetriebe" : "ein Schaltgetriebe"}` : ""}.`);
+    if (ps) { d2.push(`${derDe} hat ${ps} PS${kw ? ` (${kw} kW)` : ""}${gt ? ` und ${gt === "Automatik" ? "ein Automatikgetriebe" : "ein Schaltgetriebe"}` : ""}.`);
               e2.push(`It has ${ps} hp${kw ? ` (${kw} kW)` : ""}${gt ? ` and ${EN[gt] || gt}` : ""}.`); }
     if (km != null) { d2.push(`Laufleistung: ${nf.format(km)} km.`); e2.push(`Mileage: ${enNum(km)} km.`); }
     if (bh != null) { d2.push(`Betriebsstunden: ${nf.format(bh)}.`); e2.push(`Operating hours: ${enNum(bh)}.`); }
     if (f("federung")) { d2.push(`Federung: ${f("federung")}.`); e2.push(`Suspension: ${enFed(f("federung"))}.`); }
     if (f("laderaum")) { d2.push(`Laderaum: ${f("laderaum")} (L × B × H).`); e2.push(`Load space: ${f("laderaum").replace(/,/g, ".")} (L × W × H).`); }
+    if (f("ladeflaeche")) { d2.push(`Ladefläche: ${f("ladeflaeche")} (L × B).`); e2.push(`Loading area: ${f("ladeflaeche").replace(/,/g, ".")} (L × W).`); }
+    if (f("hu")) { const h = f("hu"); d2.push(`HU gültig bis ${h.slice(5, 7)}/${h.slice(0, 4)}.`); e2.push(`German roadworthiness test (HU) valid until ${h.slice(5, 7)}/${h.slice(0, 4)}.`); }
     if (f("fahrerhaus")) { d2.push(`Fahrerhaus: ${f("fahrerhaus")}.`); e2.push(`Cab: ${EN[f("fahrerhaus")] || f("fahrerhaus")}.`); }
     if (n("zgg_kg")) { d2.push(`Zulässiges Gesamtgewicht: ${nf.format(n("zgg_kg"))} kg.`); e2.push(`Gross vehicle weight: ${enNum(n("zgg_kg"))} kg.`); }
     if (d2.length) { de.push(d2.join(" ")); en.push(e2.join(" ")); }
+    if (vForm.beschaedigt.checked) {
+      de.push(`Achtung: Das Fahrzeug ist beschädigt.${f("schaden") ? ` ${f("schaden").replace(/\.?$/, ".")}` : ""}`);
+      en.push("Please note: this vehicle is damaged. Details on request.");
+    }
     // 3 Ausstattung + Zielgruppe
     de.push(`${aus.length ? `Ausstattung: ${aus.join(", ")}. ` : ""}Gut geeignet für [bitte ergänzen, z. B. Bauunternehmen, Landwirte, Speditionen].`);
     en.push(`${aus.length ? "Equipment: see list above. " : ""}Well suited for [please add, e.g. construction companies, farmers, hauliers].`);
     // 4 Standort + Export
-    de.push(`${lkw ? "Der LKW" : "Die Maschine"} steht bei uns in Butzbach und kann besichtigt werden. Export ist möglich: Wir helfen bei Ausfuhrerklärung, Zoll und Kennzeichen.`);
-    en.push(`The ${lkw ? "truck" : "machine"} is at our yard in Butzbach, Germany, and can be viewed. Export is possible: we help with the export declaration, customs and number plates.`);
+    de.push(`${derDe} steht bei uns in Butzbach und kann besichtigt werden. Export ist möglich: Wir helfen bei Ausfuhrerklärung, Zoll und Kennzeichen.`);
+    en.push(`The ${derEn} is at our yard in Butzbach, Germany, and can be viewed. Export is possible: we help with the export declaration, customs and number plates.`);
     return { de: de.join("\n\n"), en: en.join("\n\n") };
   }
   $("#v-tpl").addEventListener("click", () => {
@@ -283,8 +293,9 @@
       titel: vForm.titel.value.trim(), ez: vForm.ez.value, ps: num("ps"), km: num("km"), stunden: num("stunden"),
       getriebe: vForm.getriebe.value || null, kraftstoff: vForm.kraftstoff.value || null, euronorm: vForm.euronorm.value.trim() || null, achsen: num("achsen"),
       kw: num("kw"), baujahr: num("baujahr"), radformel: vForm.radformel.value.trim(), federung: vForm.federung.value.trim(), fahrerhaus: vForm.fahrerhaus.value.trim(),
-      radstand: vForm.radstand.value.trim(), laderaum: vForm.laderaum.value.trim(), zgg_kg: num("zgg_kg"), leergewicht_kg: num("leergewicht_kg"), nutzlast_kg: num("nutzlast_kg"),
-      einsatzgewicht_kg: num("einsatzgewicht_kg"),
+      radstand: vForm.radstand.value.trim(), laderaum: vForm.laderaum.value.trim(), ladeflaeche: vForm.ladeflaeche.value.trim(), zgg_kg: num("zgg_kg"), leergewicht_kg: num("leergewicht_kg"), nutzlast_kg: num("nutzlast_kg"),
+      einsatzgewicht_kg: num("einsatzgewicht_kg"), interne_nr: vForm.interne_nr.value.trim(), hu: vForm.hu.value,
+      beschaedigt: vForm.beschaedigt.checked, schaden: vForm.beschaedigt.checked ? vForm.schaden.value.trim() : "",
       gewicht: (num("zgg_kg") || num("einsatzgewicht_kg")) ? Math.round((num("zgg_kg") || num("einsatzgewicht_kg")) / 100) / 10 : null,
       extra: vForm.extra.value.split("\n").map((l) => { const i = l.indexOf(":"); return i > 0 ? [l.slice(0, i).trim(), l.slice(i + 1).trim()] : null; }).filter((x) => x && x[0] && x[1]),
       ausstattung: vForm.ausstattung.value.split("\n").map((x) => x.trim()).filter(Boolean),
@@ -361,16 +372,16 @@
   // Als Vorlage kopieren: Daten und Text übernehmen, Fahrzeug-Eigenes leeren
   function copyVehicle(v) {
     const d = { ...v };
-    ["id", "datum", "verkauft_am", "bilder", "bild", "youtube", "km", "stunden", "ez", "baujahr", "preis_netto"].forEach((k) => delete d[k]);
+    ["id", "datum", "verkauft_am", "bilder", "bild", "youtube", "km", "stunden", "ez", "baujahr", "preis_netto", "interne_nr", "hu", "beschaedigt", "schaden"].forEach((k) => delete d[k]);
     d.status = "aktiv"; d.beispiel = false;
     openVehicle(null);
     ["kategorie", "typ", "hersteller", "modell", "titel", "ps", "kw", "getriebe", "kraftstoff", "euronorm", "achsen", "radformel", "federung", "fahrerhaus",
-      "radstand", "laderaum", "zgg_kg", "leergewicht_kg", "nutzlast_kg", "einsatzgewicht_kg", "text", "beschreibung", "beschreibung_en", "status"]
+      "radstand", "laderaum", "ladeflaeche", "zgg_kg", "leergewicht_kg", "nutzlast_kg", "einsatzgewicht_kg", "text", "beschreibung", "beschreibung_en", "status"]
       .forEach((n) => { if (vForm[n]) vForm[n].value = d[n] ?? ""; });
     vForm.ausstattung.value = (d.ausstattung || []).join("\n");
     vForm.extra.value = (d.extra || []).map((x) => `${x[0]}: ${x[1]}`).join("\n");
     $("#v-title").textContent = "Kopie anlegen";
-    toast("Kopie erstellt. Bitte Fotos, Erstzulassung und Kilometer/Stunden neu eintragen und den Text anpassen.");
+    toast("Kopie erstellt. Bitte Fotos, interne Nummer, Erstzulassung, HU und Kilometer/Stunden neu eintragen und den Text anpassen.");
     if (typeof pvSend === "function") setTimeout(pvSend, 100);
   }
   $("#add-vehicle").addEventListener("click", () => openVehicle(null));

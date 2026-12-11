@@ -11,6 +11,8 @@ const DATEN = __DIR__ . '/data';
 const UPLOADS = __DIR__ . '/assets/uploads';
 const MAX_VERSUCHE = 6;
 const SPERRE_MIN = 15;
+// Felder, die nur im Mitarbeiter-Bereich sichtbar sind (werden getrennt in intern/ gespeichert)
+const INTERNE_FELDER = ['preis_netto', 'interne_nr'];
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -25,6 +27,21 @@ function json_body() { $d = json_decode(file_get_contents('php://input'), true);
 function schreiben($datei, $inhalt) {
     $tmp = $datei . '.tmp-' . bin2hex(random_bytes(4));
     if (file_put_contents($tmp, $inhalt, LOCK_EX) === false || !rename($tmp, $datei)) { @unlink($tmp); antwort(500, ['error' => 'schreiben']); }
+}
+function fz_intern_lesen() { $f = INTERN . '/fahrzeuge-intern.json'; return is_file($f) ? (json_decode(file_get_contents($f), true) ?: []) : []; }
+// Fahrzeugliste in öffentlichen und internen Teil trennen
+function fz_trennen($liste) {
+    $intern = [];
+    foreach ($liste as $i => $v) {
+        if (!is_array($v)) continue;
+        $id = (string)($v['id'] ?? '');
+        foreach (INTERNE_FELDER as $k) {
+            if (!array_key_exists($k, $v)) continue;
+            if ($id !== '' && $v[$k] !== null && $v[$k] !== '') $intern[$id][$k] = $v[$k];
+            unset($liste[$i][$k]);
+        }
+    }
+    return [array_values($liste), $intern];
 }
 function zugang() { $f = INTERN . '/zugang.php'; return is_file($f) ? (include $f) : null; }
 function eingerichtet() { $z = zugang(); return is_array($z) && !empty($z['hash']); }
@@ -99,7 +116,22 @@ switch ($a) {
     case 'daten':
         pruefen();
         $lies = function ($n, $leer) { $f = DATEN . "/$n.json"; return is_file($f) ? (json_decode(file_get_contents($f), true) ?? $leer) : $leer; };
-        antwort(200, ['fahrzeuge' => $lies('fahrzeuge', []), 'team' => $lies('team', []), 'site' => $lies('site', new stdClass())]);
+        $fz = $lies('fahrzeuge', []);
+        $in = fz_intern_lesen();
+        // Umstellung: interne Felder, die noch in der öffentlichen Datei stehen, nach intern/ verschieben
+        $alt = false;
+        foreach ($fz as $x) if (is_array($x) && array_intersect(INTERNE_FELDER, array_keys($x))) { $alt = true; break; }
+        if ($alt) {
+            [$pub, $neu] = fz_trennen($fz);
+            foreach ($neu as $id => $werte) $in[$id] = ($in[$id] ?? []) + $werte;
+            if (!is_dir(INTERN . '/sicherung')) @mkdir(INTERN . '/sicherung', 0755, true);
+            @copy(DATEN . '/fahrzeuge.json', INTERN . '/sicherung/fahrzeuge-' . date('Ymd-His') . '.json');
+            schreiben(INTERN . '/fahrzeuge-intern.json', json_encode($in ?: new stdClass(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . "\n");
+            schreiben(DATEN . '/fahrzeuge.json', json_encode($pub, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . "\n");
+            $fz = $pub;
+        }
+        foreach ($fz as $i => $x) if (is_array($x) && isset($in[(string)($x['id'] ?? '')])) $fz[$i] = $x + $in[(string)$x['id']];
+        antwort(200, ['fahrzeuge' => $fz, 'team' => $lies('team', []), 'site' => $lies('site', new stdClass())]);
 
     case 'speichern':
         if (!$post) antwort(405);
@@ -109,6 +141,12 @@ switch ($a) {
         foreach (['fahrzeuge' => 'array', 'team' => 'array', 'site' => 'object'] as $n => $typ) {
             if (!array_key_exists($n, $d)) continue;
             if (!is_array($d[$n])) antwort(400, ['error' => "format_$n"]);
+            if ($n === 'fahrzeuge') {
+                [$d[$n], $intern] = fz_trennen($d[$n]);
+                $fi = INTERN . '/fahrzeuge-intern.json';
+                if ($sicher && is_file($fi)) @copy($fi, INTERN . '/sicherung/intern-' . date('Ymd-His') . '.json');
+                schreiben($fi, json_encode($intern ?: new stdClass(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . "\n");
+            }
             $json = json_encode($typ === 'object' && !$d[$n] ? new stdClass() : $d[$n], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
             if ($json === false || strlen($json) > 5 * 1024 * 1024) antwort(400, ['error' => "groesse_$n"]);
             $datei = DATEN . "/$n.json";
@@ -116,7 +154,7 @@ switch ($a) {
             schreiben($datei, $json . "\n");
         }
         // alte Sicherungen aufräumen (die letzten 30 je Datei bleiben)
-        foreach (['fahrzeuge', 'team', 'site'] as $n) {
+        foreach (['fahrzeuge', 'team', 'site', 'intern'] as $n) {
             $alt = glob(INTERN . "/sicherung/$n-*.json") ?: [];
             sort($alt);
             foreach (array_slice($alt, 0, max(0, count($alt) - 30)) as $f) @unlink($f);

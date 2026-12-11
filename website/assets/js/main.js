@@ -121,7 +121,7 @@ let vehicles = [];
 const MWST = 0.19;
 let priceMode = "netto";
 try { priceMode = localStorage.getItem("sanisa-preis") || "netto"; } catch {}
-const LABEL = { LKW: "LKW", Baumaschine: "Baumaschine", Industrie: "Industrieanlage" };
+const LABEL = { LKW: "LKW", Baumaschine: "Baumaschine", "Anhänger": "Anhänger / Auflieger", Industrie: "Industrieanlage" };
 const vTitle = (v) => v.titel || [v.hersteller, v.modell].filter(Boolean).join(" ");
 const brutto = (n) => Math.round(n * (1 + MWST));
 const priceOf = (v) => (v.preis_netto ? (priceMode === "brutto" ? brutto(v.preis_netto) : v.preis_netto) : null);
@@ -146,7 +146,7 @@ function card(v) {
   const link = `fahrzeug.html?id=${encodeURIComponent(v.id || "")}`;
   return `
     <article class="vehicle">
-      <div class="vehicle-media">${media}<span class="tag">${esc(v.typ || LABEL[v.kategorie] || v.kategorie)}</span>${v.beispiel ? `<span class="demo">Beispiel</span>` : ""}</div>
+      <div class="vehicle-media">${media}<span class="tag">${esc(v.typ || LABEL[v.kategorie] || v.kategorie)}</span>${v.beispiel ? `<span class="demo">Beispiel</span>` : ""}${v.beschaedigt ? `<span class="dmg">Beschädigt</span>` : ""}</div>
       <div class="vehicle-body">
         <h4><a class="v-link" href="${link}">${esc(title)}</a></h4>
         <a class="loc" href="https://www.google.com/maps/search/?api=1&amp;query=SANISA+GmbH+Otto-Hahn-Stra%C3%9Fe+13+35510+Butzbach" target="_blank" rel="noopener"><svg><use href="${SPRITE}#i-pin"/></svg>Butzbach</a>

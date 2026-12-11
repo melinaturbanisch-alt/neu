@@ -1323,3 +1323,13 @@ html.is-preview .vd-similar, html.is-preview .site-footer, html.is-preview .vd-s
 .is-sold .vd-stage img { filter: grayscale(.6) brightness(.95); }
 .is-sold .vd-price, .is-sold .vd-facts { opacity: .55; }
 .vehicle-foot .price small.res { display: inline-block; margin-top: 4px; background: var(--yellow); color: var(--ink); border-radius: 999px; padding: 1px 8px; font-weight: 500; width: fit-content; }
+
+/* Beschädigtes Fahrzeug */
+.vehicle .dmg { position: absolute; top: 10px; left: 10px; background: #b91c1c; color: #fff; font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; }
+@media (max-width: 720px) { .vehicle .dmg { top: 6px; left: 6px; font-size: .56rem; padding: 2px 7px; } }
+.vd-damage { background: #fff1f1; border: 1px solid #f3c4c4; border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; }
+.vd-damage b { display: block; font: 800 1.05rem var(--head); color: #991b1b; margin-bottom: 4px; }
+.vd-damage p { margin: 0; font-size: .9rem; color: #5a5a60; }
+
+/* Login: ausgeblendete Felder (Einrichtungscode, Passwort wiederholen) wirklich ausblenden */
+.login-card [hidden] { display: none !important; }
