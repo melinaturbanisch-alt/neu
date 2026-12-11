@@ -212,6 +212,7 @@
 
   const dmgToggle = () => vForm.querySelector(".damage-box").classList.toggle("is-on", vForm.beschaedigt.checked);
   vForm.beschaedigt.addEventListener("change", () => { dmgToggle(); if (vForm.beschaedigt.checked) vForm.schaden.focus(); });
+  const HU_RE = /^\s*(HU|TÜV)(\s*\/\s*(HU|TÜV))?\s*$/i;
   function openVehicle(v) {
     editId = v ? v.id : null;
     $("#v-title").textContent = v ? "Fahrzeug bearbeiten" : "Fahrzeug anlegen";
@@ -220,7 +221,15 @@
     ["kategorie", "typ", "hersteller", "modell", "titel", "ez", "ps", "kw", "baujahr", "km", "stunden", "getriebe", "kraftstoff", "euronorm", "achsen", "radformel", "federung", "fahrerhaus", "radstand", "laderaum", "ladeflaeche", "zgg_kg", "leergewicht_kg", "nutzlast_kg", "einsatzgewicht_kg", "preis_netto", "interne_nr", "hu", "schaden", "text", "beschreibung", "beschreibung_en", "youtube", "status"].forEach((n) => { if (vForm[n]) vForm[n].value = d[n] ?? ""; });
     vForm.beschaedigt.checked = !!d.beschaedigt; dmgToggle();
     vForm.ausstattung.value = (d.ausstattung || []).join("\n");
-    vForm.extra.value = (d.extra || []).map((x) => `${x[0]}: ${x[1]}`).join("\n");
+    // Alte Einträge „HU/TÜV: 10/2027“ aus „Weitere Daten“ in das eigene TÜV/HU-Feld übernehmen
+    let ext = d.extra || [];
+    const huAlt = ext.find((x) => HU_RE.test(x[0]) && /^\d{1,2}\/\d{4}$/.test(String(x[1]).trim()));
+    if (huAlt) {
+      const [m, y] = String(huAlt[1]).trim().split("/");
+      if (!vForm.hu.value) vForm.hu.value = `${y}-${m.padStart(2, "0")}`;
+      ext = ext.filter((x) => x !== huAlt);
+    }
+    vForm.extra.value = ext.map((x) => `${x[0]}: ${x[1]}`).join("\n");
     if (!vForm.beschreibung.value && d.text) vForm.beschreibung.value = d.text;
     photos = v ? (v.bilder ? [...v.bilder] : v.bild ? [v.bild] : []) : [];
     drawThumbs();

@@ -139,9 +139,12 @@
     const leistung = veh.ps ? (veh.kw ? `${veh.kw} kW (${veh.ps} PS)` : `${veh.ps} PS`) : "";
     const kg = (n) => (n ? `${fmt.format(n)} kg` : "");
 
-    const extra = (veh.extra || []).filter((x) => x && x[0] && x[1]);
+    // TÜV/HU: eigenes Feld; ältere Einträge „HU/TÜV“ aus den weiteren Daten werden genauso angezeigt
+    const HU_RE = /^\s*(HU|TÜV)(\s*\/\s*(HU|TÜV))?\s*$/i;
+    const huAlt = (veh.extra || []).find((x) => x && HU_RE.test(x[0]) && x[1]);
+    const extra = (veh.extra || []).filter((x) => x && x[0] && x[1] && x !== huAlt);
     const lkw = veh.kategorie === "LKW" || veh.kategorie === "Anhänger";
-    const huT = veh.hu ? ezText(veh.hu) : "";
+    const huT = veh.hu ? ezText(veh.hu) : huAlt ? String(huAlt[1]).trim() : "";
     const gewLabel = lkw ? t("Zul. Gesamtgewicht") : t("Einsatzgewicht");
     const gewVal = veh.zgg_kg ? kg(veh.zgg_kg) : veh.einsatzgewicht_kg ? kg(veh.einsatzgewicht_kg) : veh.gewicht ? `${fmt.format(veh.gewicht)} t` : "";
     $("#vd-facts").innerHTML = [
@@ -157,7 +160,7 @@
       veh.getriebe && ["i-wrench", t("Getriebe"), t(veh.getriebe)],
       veh.kraftstoff && ["i-flag", t("Kraftstoff"), t(veh.kraftstoff)],
       veh.euronorm && ["i-globe", t("Schadstoffklasse"), veh.euronorm],
-      huT && ["i-calendar", t("HU gültig bis"), huT],
+      huT && ["i-calendar", t("TÜV / HU gültig bis"), huT],
       veh.ladeflaeche && ["i-doc", t("Ladefläche"), veh.ladeflaeche],
       (veh.achsen || veh.radformel) && ["i-truck", t("Achsen"), [veh.achsen, veh.radformel && `(${veh.radformel})`].filter(Boolean).join(" ")],
       gewVal && ["i-doc", gewLabel, gewVal],
@@ -188,7 +191,7 @@
       [t("Erstzulassung"), ezText(veh.ez)], [t("Baujahr"), veh.baujahr], [t("Kilometerstand"), kmT], [t("Betriebsstunden"), bhT], [t("Leistung"), leistung],
       [t("Getriebe"), veh.getriebe && t(veh.getriebe)], [t("Kraftstoff"), veh.kraftstoff && t(veh.kraftstoff)], [t("Schadstoffklasse"), veh.euronorm],
       [t("Achsen"), veh.achsen], [t("Radformel"), veh.radformel], [t("Federung"), veh.federung], [t("Fahrerhaus"), veh.fahrerhaus && t(veh.fahrerhaus)],
-      [t("HU gültig bis"), huT], [t("Radstand"), veh.radstand], [t("Laderaum (L × B × H)"), veh.laderaum], [t("Ladefläche (L × B)"), veh.ladeflaeche],
+      [t("TÜV / HU gültig bis"), huT], [t("Radstand"), veh.radstand], [t("Laderaum (L × B × H)"), veh.laderaum], [t("Ladefläche (L × B)"), veh.ladeflaeche],
       [t("Zustand"), veh.beschaedigt ? t("Beschädigt") : ""],
       [gewLabel, gewVal],
       [t("Leergewicht"), kg(veh.leergewicht_kg)], [t("Nutzlast"), kg(veh.nutzlast_kg)],

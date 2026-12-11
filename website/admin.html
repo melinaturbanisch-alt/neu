@@ -99,7 +99,7 @@
         </div>
         <div class="row">
           <label><span>Interne Nummer <em class="opt">(nur intern, steht in der Anfrage-Mail)</em></span><input name="interne_nr" maxlength="40" placeholder="z. B. 2417"></label>
-          <label><span>HU gültig bis <em class="opt">(optional)</em></span><input name="hu" type="month"></label>
+          <label><span>TÜV / HU gültig bis <em class="opt">(Monat und Jahr)</em></span><input name="hu" type="month"></label>
         </div>
         <label><span>Titel auf der Website <em class="opt">(optional, sonst Hersteller + Modell)</em></span><input name="titel"></label>
         <div class="row">
@@ -144,7 +144,7 @@
             <label>Leergewicht (kg)<input name="leergewicht_kg" type="number" min="0"></label>
             <label>Nutzlast (kg)<input name="nutzlast_kg" type="number" min="0"></label>
           </div>
-          <label><span>Weitere technische Daten <em class="opt">(je Zeile „Bezeichnung: Wert“, z. B. Tragkraft max.: 3.830 kg)</em></span><textarea name="extra" rows="4" placeholder="Tragkraft max.: 3.830 kg&#10;Max. Hubhöhe: 16,8 m&#10;Löffelbreite: 1.200 mm"></textarea></label>
+          <label><span>Weitere technische Daten <em class="opt">(TÜV/HU bitte oben im eigenen Feld eintragen; je Zeile „Bezeichnung: Wert“, z. B. Tragkraft max.: 3.830 kg)</em></span><textarea name="extra" rows="4" placeholder="Tragkraft max.: 3.830 kg&#10;Max. Hubhöhe: 16,8 m&#10;Löffelbreite: 1.200 mm"></textarea></label>
           <label>Einsatzgewicht (kg, bei Maschinen)<input name="einsatzgewicht_kg" type="number" min="0"></label>
         </details>
         <div class="damage-box">
@@ -221,6 +221,6 @@
   </dialog>
   <div class="adm-toast" id="toast" role="status"></div>
   <script src="assets/js/site-content.js?v=5"></script>
-  <script src="assets/js/admin.js?v=6"></script>
+  <script src="assets/js/admin.js?v=7"></script>
 </body>
 </html>
