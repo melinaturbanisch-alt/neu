@@ -1367,3 +1367,8 @@ html.is-preview .vd-similar, html.is-preview .site-footer, html.is-preview .vd-s
 .about-dots button { width: 10px; height: 10px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.55); box-shadow: 0 1px 4px rgba(0,0,0,.35); cursor: pointer; transition: background .2s, transform .2s; }
 .about-dots button.on { background: var(--yellow); transform: scale(1.2); }
 @media (prefers-reduced-motion: reduce) { .about-media .about-slides img { transition: none; } }
+/* Fahrzeuge: großes Kopfbild, Liste liegt etwas darüber */
+.page-hero-big { background-position: center 68%; padding-bottom: clamp(130px, 14vw, 200px); }
+.page-hero-big::before { background: linear-gradient(90deg, rgba(20,20,24,.82) 0%, rgba(20,20,24,.5) 50%, rgba(20,20,24,.15) 100%); }
+.page-hero-big + .stock { padding-top: 0; }
+.page-hero-big + .stock .stock-layout { position: relative; z-index: 2; margin-top: clamp(-120px, -8vw, -60px); }
