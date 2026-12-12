@@ -1377,3 +1377,6 @@ html.is-preview .vd-similar, html.is-preview .site-footer, html.is-preview .vd-s
   .page-hero-big::before { background: linear-gradient(180deg, rgba(20,20,24,.78) 0%, rgba(20,20,24,.55) 55%, rgba(20,20,24,.05) 100%); }
   .page-hero-big + .stock .stock-layout { margin-top: -28px; }
 }
+.page-hero-big + .section { padding-top: 0; }
+.page-hero-big + .section > .wrap { position: relative; z-index: 2; margin-top: clamp(-120px, -8vw, -60px); }
+@media (max-width: 700px) { .page-hero-big + .section > .wrap { margin-top: -28px; } }
