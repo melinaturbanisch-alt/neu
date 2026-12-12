@@ -34,6 +34,27 @@ window.SanisaSite = (function () {
     }
     const img = document.querySelector(MEDIA.aboutImg.sel);
     if (img && m.aboutImg) { img.src = m.aboutImg; img.removeAttribute("srcset"); }
+    layout = (site && site.layout) || {};
+    placeHero();
+  }
+
+  // Position des Textblocks auf dem Startfoto (am Computer), im Mitarbeiter-Bereich verschiebbar
+  let layout = {};
+  function placeHero() {
+    const stage = document.querySelector(".stage"), box = document.querySelector(".stage-text");
+    if (!stage || !box || window.SANISA_HERO_EDIT) return;
+    const on = stage.classList.contains("has-photo") && innerWidth >= 1000 && layout.heroTop != null;
+    if (!on) { box.style.paddingTop = ""; box.style.paddingLeft = ""; return; }
+    box.style.paddingTop = Math.round(layout.heroTop / 100 * stage.clientHeight) + "px";
+    const brand = document.querySelector(".site-header .brand");
+    box.style.paddingLeft = Math.round(layout.heroLogo && brand
+      ? brand.getBoundingClientRect().left - stage.getBoundingClientRect().left
+      : layout.heroLeft / 100 * stage.clientWidth) + "px";
+  }
+  addEventListener("resize", placeHero);
+  if (/[?&]position=1\b/.test(location.search)) {
+    const s = document.createElement("script"); s.src = "assets/js/hero-editor.js?v=2"; s.defer = true;
+    addEventListener("load", () => setTimeout(() => document.body.appendChild(s), 300));
   }
 
   if (document.querySelector(".stage")) {
