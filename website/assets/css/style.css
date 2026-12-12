@@ -1368,15 +1368,17 @@ html.is-preview .vd-similar, html.is-preview .site-footer, html.is-preview .vd-s
 .about-dots button.on { background: var(--yellow); transform: scale(1.2); }
 @media (prefers-reduced-motion: reduce) { .about-media .about-slides img { transition: none; } }
 /* Fahrzeuge: großes Kopfbild, Liste liegt etwas darüber */
-.page-hero-big { background-position: center 68%; padding-bottom: clamp(200px, 21vw, 320px); }
+.page-hero-big { background-position: center 68%; padding-bottom: clamp(110px, 10vw, 160px); }
 .page-hero-big::before { background: linear-gradient(90deg, rgba(20,20,24,.82) 0%, rgba(20,20,24,.5) 50%, rgba(20,20,24,.15) 100%); }
 .page-hero-big + .stock { padding-top: 0; }
-.page-hero-big + .stock .stock-layout { position: relative; z-index: 2; margin-top: clamp(-120px, -8vw, -60px); }
+.page-hero-big + .stock .stock-layout { position: relative; z-index: 2; margin-top: clamp(-80px, -5vw, -50px); }
 @media (max-width: 700px) {
   .page-hero-big { background-image: linear-gradient(180deg, #58789f 0, #58789f calc(100% - 47vw), rgba(88,120,159,0) calc(100% - 47vw + 60px)), url("../img/hero-lkw.jpg") !important; background-size: auto, 100% auto; background-position: 0 0, center bottom; background-color: #58789f; padding-bottom: calc(47vw + 10px); }
   .page-hero-big::before { background: linear-gradient(180deg, rgba(20,20,24,.78) 0%, rgba(20,20,24,.55) 55%, rgba(20,20,24,.05) 100%); }
   .page-hero-big + .stock .stock-layout { margin-top: -28px; }
 }
-.page-hero-big + .section { padding-top: 0; }
-.page-hero-big + .section > .wrap { position: relative; z-index: 2; margin-top: clamp(-120px, -8vw, -60px); }
-@media (max-width: 700px) { .page-hero-big + .section > .wrap { margin-top: -28px; } }
+.page-hero-big:not(.no-overlap) + .section { padding-top: 0; }
+.page-hero-big:not(.no-overlap) + .section > .wrap { position: relative; z-index: 2; margin-top: clamp(-80px, -5vw, -50px); }
+@media (max-width: 700px) { .page-hero-big:not(.no-overlap) + .section > .wrap { margin-top: -28px; } .page-hero-big { padding-top: 44px; } }
+/* Startseite am PC: Foto etwas kürzer, damit „Neueste Fahrzeuge“ gleich zu sehen ist */
+@media (min-width: 701px) { .stage.has-photo { height: calc(100svh - 170px); min-height: 580px; } }
