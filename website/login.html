@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Mitarbeiter-Login | SANISA</title>
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon.png">
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/style.css?v=26">
+  <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body class="login-page">
+  <div class="login-split">
+    <div class="login-visual" style="background-image:url('assets/img/hero-2.jpg')">
+      <div>
+        <img src="assets/img/logo-hell.svg" alt="SANISA Baumaschinen Handel" class="lv-logo">
+        <p class="lv-text">Interner Bereich für das SANISA-Team: Fahrzeuge pflegen, Team und Startseite aktualisieren.</p>
+      </div>
+    </div>
+    <div class="login-side">
+      <form class="login-card" id="login-form" novalidate>
+        <p class="about-kicker">Intern</p>
+        <h1 id="login-h">Mitarbeiter-Login</h1>
+        <p class="login-intro" id="setup-intro" hidden>Erstes Anmelden: Bitte den Einrichtungscode eingeben und ein Passwort für den gemeinsamen Zugang festlegen (mindestens 10 Zeichen).</p>
+        <label id="code-row" hidden>Einrichtungscode<input name="code" autocomplete="off"></label>
+        <label>Passwort<input name="pass" type="password" autocomplete="current-password" required></label>
+        <label id="pass2-row" hidden>Passwort wiederholen<input name="pass2" type="password" autocomplete="new-password"></label>
+        <button class="btn btn-yellow" type="submit" id="login-btn">Anmelden</button>
+        <p class="form-msg" id="login-msg" role="status"></p>
+      </form>
+      <a href="index.html" class="login-back">← Zurück zur Website</a>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const f = document.getElementById("login-form"), msg = document.getElementById("login-msg");
+      const api = (a, body) => fetch("verwaltung.php?a=" + a, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : {}).then(async (r) => ({ status: r.status, ...(await r.json().catch(() => ({}))) }));
+      let setup = false;
+      const err = (t) => { msg.className = "form-msg err"; msg.textContent = t; };
+      api("status").then((s) => {
+        if (s.angemeldet) { location.replace("admin.html"); return; }
+        if (s.status !== 200) { err("Der Mitarbeiter-Bereich ist auf dieser Adresse nicht verfügbar."); return; }
+        setup = !s.eingerichtet;
+        if (setup) {
+          document.getElementById("login-h").textContent = "Zugang einrichten";
+          ["setup-intro", "code-row", "pass2-row"].forEach((id) => (document.getElementById(id).hidden = false));
+          f.pass.autocomplete = "new-password";
+          document.getElementById("login-btn").textContent = "Passwort festlegen";
+        }
+      }).catch(() => err("Der Mitarbeiter-Bereich ist auf dieser Adresse nicht verfügbar."));
+      f.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        msg.textContent = "";
+        if (setup) {
+          if (!f.code.value.trim()) return err("Bitte den Einrichtungscode eingeben.");
+          if (f.pass.value.length < 10) return err("Das Passwort muss mindestens 10 Zeichen lang sein.");
+          if (f.pass.value !== f.pass2.value) return err("Die beiden Passwörter sind nicht gleich.");
+        } else if (!f.pass.value) return err("Bitte das Passwort eingeben.");
+        const r = setup ? await api("einrichten", { code: f.code.value, passwort: f.pass.value }) : await api("anmelden", { passwort: f.pass.value });
+        if (r.ok) { location.href = "admin.html"; return; }
+        err(r.error === "gesperrt" ? "Zu viele Versuche. Bitte in 15 Minuten erneut versuchen." : r.error === "code" ? "Der Einrichtungscode stimmt nicht." : r.error === "falsch" ? "Das Passwort ist falsch." : "Das hat nicht geklappt. Bitte erneut versuchen.");
+      });
+    })();
+  </script>
+</body>
+</html>

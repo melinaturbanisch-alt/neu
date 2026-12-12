@@ -1,0 +1,15 @@
+[
+  {"gruppe": "Geschäftsführung", "name": "Siawash Hematyar", "rolle": "Geschäftsführer & Inhaber", "email": "", "telefon": "", "bild": ""},
+  {"gruppe": "Kaufmännische Leitung & Buchhaltung", "name": "Sarina Hematyar", "rolle": "Unternehmenskoordination", "email": "sarina.hematyar@sanisa.de", "telefon": "", "bild": ""},
+  {"gruppe": "Kaufmännische Leitung & Buchhaltung", "name": "Tobias Wagner", "rolle": "Kaufmännischer Leiter", "email": "wagner@sanisa.de", "telefon": "", "bild": ""},
+  {"gruppe": "Kaufmännische Leitung & Buchhaltung", "name": "Thomas Weber", "rolle": "Buchhaltung", "email": "weber@sanisa.de", "telefon": "", "bild": ""},
+  {"gruppe": "Disposition", "name": "Nilab Hematyar", "rolle": "Disposition", "email": "nh@sanisa.de", "telefon": "", "bild": ""},
+  {"gruppe": "Disposition", "name": "Virag Valyí", "rolle": "Disposition", "email": "info@sanisa.de", "telefon": "", "bild": ""},
+  {"gruppe": "Einkauf & Ankauf", "name": "Markus Mettbach", "rolle": "Einkaufsleitung", "email": "mettbach@sanisa.de", "telefon": "", "bild": ""},
+  {"gruppe": "Einkauf & Ankauf", "name": "Sarah Hematyar", "rolle": "Einkauf", "email": "sarah.hematyar@sanisa.de", "telefon": "", "bild": ""},
+  {"gruppe": "Einkauf & Ankauf", "name": "Melina Turbanisch", "rolle": "Einkauf & Akquise", "email": "turbanisch@sanisa.de", "telefon": "", "bild": ""},
+  {"gruppe": "Technik & Transport", "name": "Stephan Humpf", "rolle": "Leitung Fahrzeugtechnik", "email": "", "telefon": "", "bild": ""},
+  {"gruppe": "Technik & Transport", "name": "Florentin Voinea", "rolle": "Facharbeiter Fahrzeugtechnik", "email": "", "telefon": "", "bild": ""},
+  {"gruppe": "Technik & Transport", "name": "Mohammad Jawid Qasimi", "rolle": "Facharbeiter Fahrzeugtechnik", "email": "", "telefon": "", "bild": ""},
+  {"gruppe": "Technik & Transport", "name": "Farhad Hematyar", "rolle": "LKW-Fahrer", "email": "", "telefon": "", "bild": ""}
+]
