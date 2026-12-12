@@ -9,7 +9,7 @@
   <link rel="icon" href="assets/img/favicon.png">
   <link rel="stylesheet" href="assets/css/fonts.css">
   <link rel="preload" as="image" href="assets/img/hero-lkw.jpg">
-  <link rel="stylesheet" href="assets/css/style.css?v=21">
+  <link rel="stylesheet" href="assets/css/style.css?v=22">
 </head>
 <body>
 
@@ -205,7 +205,12 @@
   <section class="section white" id="ueber-uns">
     <div class="wrap about">
       <div class="about-media reveal">
-        <img src="assets/img/about.jpg" alt="DAF LKW auf dem Hof der SANISA GmbH in Butzbach" loading="lazy">
+        <div class="about-slides" aria-roledescription="Diashow" aria-label="Verkaufte Fahrzeuge">
+          <img class="on" src="assets/img/about-1.jpg" alt="Liebherr Kettenbagger" loading="lazy">
+          <img src="assets/img/about-2.jpg" alt="Mercedes-Benz Actros Tankwagen" loading="lazy">
+          <img src="assets/img/about-3.jpg" alt="Doppstadt AK 430 Profi Zerkleinerer" loading="lazy">
+          <div class="about-dots"><button type="button" class="on" aria-label="Bild 1"></button><button type="button" aria-label="Bild 2"></button><button type="button" aria-label="Bild 3"></button></div>
+        </div>
       </div>
       <div class="about-text reveal">
         <p class="about-kicker">Über uns</p>
@@ -315,6 +320,6 @@
 <script src="assets/js/glossar-en.js?v=6"></script>
   <script src="assets/js/i18n.js?v=5"></script>
 <script src="assets/js/site-content.js?v=7"></script>
-<script src="assets/js/main.js?v=10"></script>
+<script src="assets/js/main.js?v=11"></script>
 </body>
 </html>

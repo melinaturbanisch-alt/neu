@@ -108,6 +108,30 @@ if (toggle && nav) {
   }));
 }
 
+/* Über uns: Diashow (alle 3 Sekunden, Punkte zum Klicken, am Handy wischen) */
+const aboutShow = $(".about-slides");
+if (aboutShow) {
+  const pics = $$("img", aboutShow), dots = $$(".about-dots button", aboutShow);
+  let cur = 0, timer = null;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  pics.slice(1).forEach((im) => { im.loading = "eager"; });
+  const show = (n) => {
+    cur = (n + pics.length) % pics.length;
+    pics.forEach((im, i) => im.classList.toggle("on", i === cur));
+    dots.forEach((d, i) => d.classList.toggle("on", i === cur));
+  };
+  const go = () => { clearInterval(timer); if (!still) timer = setInterval(() => show(cur + 1), 3000); };
+  dots.forEach((d, i) => d.addEventListener("click", () => { show(i); go(); }));
+  let x0 = null;
+  aboutShow.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  aboutShow.addEventListener("touchend", (e) => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 40) { show(cur + (dx < 0 ? 1 : -1)); go(); }
+  });
+  go();
+}
+
 /* Einblenden beim Scrollen */
 if ("IntersectionObserver" in window) {
   const io = new IntersectionObserver((entries) => entries.forEach((e) => {
