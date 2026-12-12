@@ -74,15 +74,11 @@ if (stage) {
   };
   // Handy (hochkant): eigenes Hochformat-Video
   const portrait = matchMedia("(max-width: 700px) and (orientation: portrait)").matches;
-  // Computer / Querformat: Foto statt Video
-  if (video && !portrait) {
+  // Computer und Handy: Foto statt Video (Handy: unscharfer Himmel oben, Lkw-Reihe unten)
+  if (video) {
     video.remove();
     stage.classList.add("has-photo");
-    stage.insertAdjacentHTML("afterbegin", '<div class="stage-photo" aria-hidden="true"></div>');
-  } else if (video && portrait) {
-    video.querySelectorAll("source").forEach((s) => s.remove());
-    video.poster = "assets/video/hero-m-start.jpg";
-    video.src = "assets/video/hero-m.mp4";
+    stage.insertAdjacentHTML("afterbegin", '<div class="stage-photo" aria-hidden="true"></div>' + (portrait ? '<div class="stage-photo-row" aria-hidden="true"></div>' : ""));
   }
   if (stage.classList.contains("has-photo")) {
     /* Foto steht, nichts abzuspielen */
