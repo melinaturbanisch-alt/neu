@@ -1338,7 +1338,7 @@ html.is-preview .vd-similar, html.is-preview .site-footer, html.is-preview .vd-s
 .stage-photo { position: absolute; inset: 0; background: #2a2a2a url("../img/hero-lkw.jpg") center 62% / cover no-repeat; }
 .stage.has-photo .slide { display: none; }
 @media (min-width: 701px) {
-  .stage.has-photo .stage-text { padding-top: calc(100px + clamp(4px, 1.5vh, 20px) + 69px + clamp(0px, 2vh, 30px)); }
+  .stage.has-photo .stage-text { padding-top: calc(100px + clamp(4px, 1.5vh, 20px) + 10px); }
 }
 .stage.has-photo::after { background: linear-gradient(180deg, rgba(0,0,0,.38) 0%, rgba(0,0,0,0) 30%), linear-gradient(90deg, rgba(0,0,0,.58) 0%, rgba(0,0,0,.28) 42%, rgba(0,0,0,0) 68%); }
 /* Startseite am Computer: Kopfzeile und Text weiter links (auf Höhe Spiegel des ersten LKW) */
