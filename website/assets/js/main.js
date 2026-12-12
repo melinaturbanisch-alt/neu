@@ -74,12 +74,19 @@ if (stage) {
   };
   // Handy (hochkant): eigenes Hochformat-Video
   const portrait = matchMedia("(max-width: 700px) and (orientation: portrait)").matches;
-  if (video && portrait) {
+  // Computer / Querformat: Foto statt Video
+  if (video && !portrait) {
+    video.remove();
+    stage.classList.add("has-photo");
+    stage.insertAdjacentHTML("afterbegin", '<div class="stage-photo" aria-hidden="true"></div>');
+  } else if (video && portrait) {
     video.querySelectorAll("source").forEach((s) => s.remove());
     video.poster = "assets/video/hero-m-start.jpg";
     video.src = "assets/video/hero-m.mp4";
   }
-  if (video && !reduced) {
+  if (stage.classList.contains("has-photo")) {
+    /* Foto steht, nichts abzuspielen */
+  } else if (video && !reduced) {
     video.addEventListener("error", fallback, true);
     const p = video.play();
     if (p && p.catch) p.catch(() => { /* Autoplay blockiert: Startbild des Videos bleibt stehen */ });
