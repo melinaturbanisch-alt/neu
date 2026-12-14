@@ -121,15 +121,15 @@
         <label><span>Titel auf der Website <em class="opt">(optional, sonst Hersteller + Modell)</em></span><input name="titel"></label>
         <div class="row">
           <label>Erstzulassung<input name="ez" type="month"></label>
-          <label>Leistung (PS)<input name="ps" type="number" min="0"></label>
+          <label>Leistung (PS)<input name="ps" type="number" step="any" min="0"></label>
         </div>
         <div class="row">
-          <label>Kilometer<input name="km" type="number" min="0"></label>
-          <label>Betriebsstunden<input name="stunden" type="number" min="0"></label>
+          <label>Kilometer<input name="km" type="number" step="any" min="0"></label>
+          <label>Betriebsstunden<input name="stunden" type="number" step="any" min="0"></label>
         </div>
         <div class="row">
-          <label>Leistung (kW)<input name="kw" type="number" min="0"></label>
-          <label>Baujahr<input name="baujahr" type="number" min="1950" max="2100"></label>
+          <label>Leistung (kW)<input name="kw" type="number" step="any" min="0"></label>
+          <label>Baujahr<input name="baujahr" type="number" step="any" min="1950" max="2100"></label>
         </div>
         <div class="row">
           <label>Getriebe<select name="getriebe"><option value="">–</option><option>Automatik</option><option>Schaltgetriebe</option></select></label>
@@ -137,7 +137,7 @@
         </div>
         <div class="row">
           <label>Schadstoffklasse<input name="euronorm" placeholder="z. B. Euro 6, Stufe V"></label>
-          <label>Achsen<input name="achsen" type="number" min="1" max="10"></label>
+          <label>Achsen<input name="achsen" type="number" step="any" min="1" max="10"></label>
         </div>
         <details class="more-fields">
           <summary>Weitere Daten (Maße, Gewichte, Aufbau)</summary>
@@ -154,15 +154,15 @@
             <label>Ladefläche (L × B)<input name="ladeflaeche" placeholder="z. B. 13,60 × 2,48 m"></label>
           </div>
           <div class="row">
-            <label>Zul. Gesamtgewicht (kg)<input name="zgg_kg" type="number" min="0"></label>
+            <label>Zul. Gesamtgewicht (kg)<input name="zgg_kg" type="number" step="any" min="0"></label>
             <span></span>
           </div>
           <div class="row">
-            <label>Leergewicht (kg)<input name="leergewicht_kg" type="number" min="0"></label>
-            <label>Nutzlast (kg)<input name="nutzlast_kg" type="number" min="0"></label>
+            <label>Leergewicht (kg)<input name="leergewicht_kg" type="number" step="any" min="0"></label>
+            <label>Nutzlast (kg)<input name="nutzlast_kg" type="number" step="any" min="0"></label>
           </div>
           <label><span>Weitere technische Daten <em class="opt">(TÜV/HU bitte oben im eigenen Feld eintragen; je Zeile „Bezeichnung: Wert“, z. B. Tragkraft max.: 3.830 kg)</em></span><textarea name="extra" rows="4" placeholder="Tragkraft max.: 3.830 kg&#10;Max. Hubhöhe: 16,8 m&#10;Löffelbreite: 1.200 mm"></textarea></label>
-          <label>Einsatzgewicht (kg, bei Maschinen)<input name="einsatzgewicht_kg" type="number" min="0"></label>
+          <label>Einsatzgewicht (kg, bei Maschinen)<input name="einsatzgewicht_kg" type="number" step="any" min="0"></label>
         </details>
         <div class="damage-box">
           <label class="check"><input type="checkbox" name="beschaedigt"> <b>Beschädigtes Fahrzeug</b></label>
@@ -190,7 +190,7 @@
           <div class="paste-row"><div id="v-paste" class="paste-box" contenteditable="true" spellcheck="false" aria-label="Kopiertes Bild hier einfügen"></div><button type="button" class="btn btn-dark" id="v-paste-btn">Kopiertes Bild einfügen</button></div>
           <div class="thumbs" id="v-thumbs"></div>
         </div>
-        <label><span>Preis netto (€) <em class="opt">(nur intern, wird nicht angezeigt)</em></span><input name="preis_netto" type="number" min="0" step="0.01"></label>
+        <label><span>Preis netto (€) <em class="opt">(nur intern, wird nicht angezeigt)</em></span><input name="preis_netto" type="number" step="any" min="0"></label>
       </div>
       <footer><button type="button" class="btn btn-ghost-dark js-close">Abbrechen</button><button type="submit" class="btn btn-yellow" value="save">Speichern</button></footer>
     </form>
