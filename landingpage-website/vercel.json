@@ -32,6 +32,10 @@
       "destination": "https://fonts.gstatic.com/s/jost/v20/92zatBhPNqw73oTd4g.woff2"
     },
     {
+      "source": "/images/rewe-babenhausen-qr.jpg",
+      "destination": "https://raw.githubusercontent.com/melinaturbanisch-alt/neu/2d479b2b25be749695ab1754fff12f1818e8f149/landingpage-website/images/rewe-babenhausen-qr.jpg"
+    },
+    {
       "source": "/googlec78bb2a285aebe6c.html",
       "destination": "/googlec78bb2a285aebe6c.html"
     }
