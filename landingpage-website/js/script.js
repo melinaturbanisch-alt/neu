@@ -34,7 +34,7 @@
   function baueBanner() {
     /* Anzeigen-Zielseiten (.lp-header): Banner als Leiste unten, Seite bleibt
        sichtbar und scrollbar — Besucher aus Google Ads sehen sofort das Angebot.
-       Tracking startet trotzdem erst nach Klick auf „Alle akzeptieren“. */
+       Tracking startet trotzdem erst nach Klick auf „Akzeptieren“. */
     const nichtBlockierend = !!document.querySelector('.lp-header');
     const vorherigerOverflow = document.body.style.overflow;
     if (!nichtBlockierend) document.body.style.overflow = 'hidden';
@@ -49,14 +49,13 @@
     overlay.innerHTML = `
       <div class="cookie-banner" role="dialog" aria-modal="true" aria-label="Cookie-Einstellungen">
         <p class="cookie-banner-text">
-          Wir verwenden technisch notwendige Speicher, damit diese Website funktioniert. Mit Ihrer
-          Einwilligung nutzen wir zusätzlich Google Ads Conversion-Tracking, um zu messen, ob unsere
-          Anzeigen zu Anfragen führen. Die Einwilligung können Sie jederzeit über „Cookie-Einstellungen“
-          widerrufen. Mehr dazu in unserer <a href="datenschutz.html">Datenschutzerklärung</a>.
+          Dürfen wir mit Google Ads messen, ob unsere Werbung ankommt? Dafür setzen wir Cookies,
+          aber nur mit Ihrer Zustimmung, jederzeit widerrufbar.
+          <a href="datenschutz.html">Datenschutzerklärung</a>
         </p>
         <div class="cookie-banner-actions">
-          <button type="button" class="btn btn-ghost cookie-btn-ablehnen">Nur notwendige</button>
-          <button type="button" class="btn btn-primary cookie-btn-akzeptieren">Alle akzeptieren</button>
+          <button type="button" class="btn btn-ghost cookie-btn-ablehnen" style="min-width:10rem;justify-content:center">Ablehnen</button>
+          <button type="button" class="btn btn-primary cookie-btn-akzeptieren" style="min-width:10rem;justify-content:center">Akzeptieren</button>
         </div>
       </div>`;
     document.body.appendChild(overlay);
