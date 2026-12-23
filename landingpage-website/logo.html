@@ -9,14 +9,63 @@
 <link rel="icon" type="image/png" href="images/logo-icon.png">
 <link rel="stylesheet" href="css/lp-foto.css">
 <style>
-.lp-hero-text{ max-width: 980px; }
+/* Breiter, linksbündig */
+.wrap{ max-width: 1800px; padding: 0 clamp(1.25rem, 6vw, 7rem); }
+.lp-hero-text{ max-width: none; }
 .lp-hero-text > p{ max-width: 640px; }
-.lp-hero h1{ font-size: clamp(2.1rem, 4.9vw, 3.6rem); line-height: 1.08; max-width: 17em; }
+.lp-hero h1{ font-size: clamp(2.1rem, 4.6vw, 4.2rem); line-height: 1.06; max-width: 17em; }
 .lp-hero h1 span{ display: block; }
+@media (min-width: 1101px){ .lp-hero h1{ max-width: none; } .lp-hero h1 span{ white-space: nowrap; } }
 .lp-hero h1 .h1-2{ color: var(--copper-light); }
-.lp-hero::before{ background: linear-gradient(90deg, rgba(8,14,22,0.96) 0%, rgba(8,14,22,0.9) 45%, rgba(8,14,22,0.55) 70%, rgba(8,14,22,0.2) 100%); }
-@media (max-width: 860px){ .lp-hero::before{ background: rgba(8,14,22,0.86); } }
+.lp-hero{ background-position: right center; }
+.lp-hero::before{ background: linear-gradient(90deg, rgba(8,14,22,0.97) 0%, rgba(8,14,22,0.9) 40%, rgba(8,14,22,0.5) 68%, rgba(8,14,22,0.15) 100%); }
+.kicker{ display: flex; align-items: center; gap: 0.8rem; }
+.kicker::before{ content: ""; width: 2.4rem; height: 1px; background: var(--copper); }
+
+/* Abschnitte: Überschrift links, Inhalt rechts */
+.lp-split{ display: grid; grid-template-columns: minmax(240px, 1fr) 3fr; gap: 3rem; align-items: start; }
+.lp-split > h2{ position: sticky; top: 2rem; }
+.lp-leistungen{ grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2.5rem; }
+.lp-leistungen li{ transition: border-color .3s; }
+.lp-leistungen li:hover{ border-top-color: var(--copper); }
+.lp-faq{ max-width: none; }
+.lp-cases{ grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem 1.4rem; }
+.lp-case img{ aspect-ratio: 3 / 4; transition: transform .6s cubic-bezier(.22,.61,.36,1), filter .6s; filter: saturate(.92); }
+.lp-case:hover img{ transform: translateY(-6px); filter: saturate(1.05); }
+.lp-step{ border-top: 1px solid var(--line); padding-top: 1.4rem; }
+.lp-step .num{ font-size: 3rem; }
+.btn{ transition: background .2s, transform .2s; }
+.btn:hover{ transform: translateY(-2px); }
+
+/* Einblenden beim Scrollen */
+.js .rv{ opacity: 0; transform: translateY(26px); transition: opacity .8s ease, transform .8s cubic-bezier(.22,.61,.36,1); }
+.js .rv.in{ opacity: 1; transform: none; }
+.lp-hero-text > *{ animation: hoch .9s cubic-bezier(.22,.61,.36,1) both; }
+.lp-hero-text > *:nth-child(2){ animation-delay: .08s; }
+.lp-hero-text > *:nth-child(3){ animation-delay: .18s; }
+.lp-hero-text > *:nth-child(4){ animation-delay: .26s; }
+.lp-hero-text > *:nth-child(5){ animation-delay: .34s; }
+.lp-hero-text > *:nth-child(6){ animation-delay: .42s; }
+@keyframes hoch{ from{ opacity: 0; transform: translateY(18px); } to{ opacity: 1; transform: none; } }
+@media (max-width: 1100px){
+  .lp-cases{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lp-case img{ aspect-ratio: 4 / 3; }
+  .lp-leistungen{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lp-split{ grid-template-columns: 1fr; gap: 0; }
+  .lp-split > h2{ position: static; }
+}
+@media (max-width: 860px){
+  .lp-hero::before{ background: rgba(8,14,22,0.86); }
+  .lp-leistungen{ grid-template-columns: 1fr; }
+}
+@media (max-width: 560px){ .lp-cases{ grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce){
+  .js .rv{ opacity: 1; transform: none; transition: none; }
+  .lp-hero-text > *{ animation: none; }
+  .lp-case:hover img, .btn:hover{ transform: none; }
+}
 </style>
+<script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
 
@@ -49,9 +98,9 @@
 
   <!-- WAS WIR MACHEN -->
   <section class="lp-block lp-alt">
-    <div class="wrap">
-      <h2>Was wir machen</h2>
-      <ul class="lp-leistungen">
+    <div class="wrap lp-split">
+      <h2 class="rv">Was wir machen</h2>
+      <ul class="lp-leistungen rv">
         <li><strong>Logo &amp; Corporate Design</strong>Ein eigenes Logo, dazu passende Farben und Schriften. Wir fangen mit Skizzen an, nicht mit einer Vorlage.</li>
         <li><strong>Visitenkarten &amp; Print</strong>Visitenkarten, Flyer, Briefpapier, auf Wunsch mit Prägung, Kupferfolie oder in Sonderform.</li>
         <li><strong>Arbeitskleidung</strong>Poloshirts, Shirts, Jacken und Caps mit Ihrem Logo, bestickt oder bedruckt.</li>
@@ -65,8 +114,8 @@
   <!-- BEISPIELE -->
   <section class="lp-block">
     <div class="wrap">
-      <h2>Ein paar Arbeiten von uns</h2>
-      <div class="lp-cases">
+      <h2 class="rv">Ein paar Arbeiten von uns</h2>
+      <div class="lp-cases rv">
         <article class="lp-case">
           <img src="images/cards-wohnmobil-closeup.jpg" alt="Visitenkarte der Lieblingswerkstatt in Wohnmobil-Sonderform">
           <span class="tag">KFZ-Meisterbetrieb</span>
@@ -98,8 +147,8 @@
   <!-- ABLAUF -->
   <section class="lp-block lp-alt">
     <div class="wrap">
-      <h2>So läuft es ab</h2>
-      <div class="lp-steps">
+      <h2 class="rv">So läuft es ab</h2>
+      <div class="lp-steps rv">
         <div class="lp-step">
           <span class="num">1</span>
           <h3>Wir sprechen kurz</h3>
@@ -121,7 +170,7 @@
 
   <!-- WER -->
   <section class="lp-block">
-    <div class="wrap lp-wer">
+    <div class="wrap lp-wer rv">
       <img src="images/portrait.jpg" alt="Melina Turbanisch von Melvona Marketing im Melvona-Poloshirt">
       <div>
         <h2>Wer dahintersteht</h2>
@@ -133,9 +182,9 @@
 
   <!-- FAQ -->
   <section class="lp-block">
-    <div class="wrap">
-      <h2>Häufige Fragen</h2>
-      <div class="lp-faq">
+    <div class="wrap lp-split">
+      <h2 class="rv">Häufige Fragen</h2>
+      <div class="lp-faq rv">
         <div>
           <h3>Was kostet ein Logo?</h3>
           <p>Das hängt davon ab, was Sie brauchen: nur ein Logo, oder dazu Visitenkarten und Kleidung. Im kostenlosen Erstgespräch klären wir das, danach bekommen Sie ein festes Angebot. Auf unsere Preise kommt keine Mehrwertsteuer dazu.</p>
@@ -158,7 +207,7 @@
 
   <!-- ABSCHLUSS / FORMULAR -->
   <section class="lp-block lp-abschluss" id="anfrage">
-    <div class="wrap lp-abschluss-grid">
+    <div class="wrap lp-abschluss-grid rv">
       <div>
         <h2>Rufen Sie uns an.</h2>
         <p>Oder schreiben Sie per WhatsApp. Wir sind Montag bis Samstag erreichbar.</p>
@@ -210,6 +259,11 @@
 </div>
 
 <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+<script>
+(function(){var els=document.querySelectorAll('.rv');if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return;}
+var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target);}})},{threshold:.12,rootMargin:'0px 0px -40px 0px'});
+els.forEach(function(e){io.observe(e)});})();
+</script>
 <script src="js/anfrage.js"></script>
 <!-- Cookie-Banner + Formular-Versand, danach Google-Ads-Tracking (lädt nur mit Einwilligung) -->
 <script src="js/script.js"></script>
