@@ -13,12 +13,15 @@
 .wrap{ max-width: 1800px; padding: 0 clamp(1.25rem, 6vw, 7rem); }
 .lp-hero-text{ max-width: none; }
 .lp-hero-text > p{ max-width: 640px; }
-.lp-hero h1{ font-size: clamp(2.1rem, 4.6vw, 4.2rem); line-height: 1.06; max-width: 17em; }
+.lp-hero h1{ font-size: clamp(2.1rem, 3.3vw, 4rem); line-height: 1.08; max-width: 17em; }
 .lp-hero h1 span{ display: block; }
 @media (min-width: 1101px){ .lp-hero h1{ max-width: none; } .lp-hero h1 span{ white-space: nowrap; } }
 .lp-hero h1 .h1-2{ color: var(--copper-light); }
-.lp-hero{ background-position: right center; }
-.lp-hero::before{ background: linear-gradient(90deg, rgba(8,14,22,0.97) 0%, rgba(8,14,22,0.9) 40%, rgba(8,14,22,0.5) 68%, rgba(8,14,22,0.15) 100%); }
+.lp-hero{ background: var(--bg); overflow: hidden; }
+.lp-hero::before{ display: none; }
+.lp-hero-bild{ position: absolute; top: 0; right: 0; width: 52%; height: 100%; object-fit: cover; object-position: 55% center;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 28%); mask-image: linear-gradient(90deg, transparent 0%, #000 28%); }
+.lp-hero-text > p{ max-width: min(640px, 42vw); }
 .kicker{ display: flex; align-items: center; gap: 0.8rem; }
 .kicker::before{ content: ""; width: 2.4rem; height: 1px; background: var(--copper); }
 
@@ -26,12 +29,9 @@
 .lp-split{ display: grid; grid-template-columns: minmax(240px, 1fr) 3fr; gap: 3rem; align-items: start; }
 .lp-split > h2{ position: sticky; top: 2rem; }
 .lp-leistungen{ grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2.5rem; }
-.lp-leistungen li{ transition: border-color .3s; }
-.lp-leistungen li:hover{ border-top-color: var(--copper); }
 .lp-faq{ max-width: none; }
-.lp-cases{ grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem 1.4rem; }
-.lp-case img{ aspect-ratio: 3 / 4; transition: transform .6s cubic-bezier(.22,.61,.36,1), filter .6s; filter: saturate(.92); }
-.lp-case:hover img{ transform: translateY(-6px); filter: saturate(1.05); }
+.lp-cases{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.6rem 2rem; }
+.lp-case img{ aspect-ratio: 3 / 2; }
 .lp-step{ border-top: 1px solid var(--line); padding-top: 1.4rem; }
 .lp-step .num{ font-size: 3rem; }
 .btn{ transition: background .2s, transform .2s; }
@@ -48,21 +48,22 @@
 .lp-hero-text > *:nth-child(6){ animation-delay: .42s; }
 @keyframes hoch{ from{ opacity: 0; transform: translateY(18px); } to{ opacity: 1; transform: none; } }
 @media (max-width: 1100px){
-  .lp-cases{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .lp-case img{ aspect-ratio: 4 / 3; }
   .lp-leistungen{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lp-split{ grid-template-columns: 1fr; gap: 0; }
   .lp-split > h2{ position: static; }
 }
 @media (max-width: 860px){
-  .lp-hero::before{ background: rgba(8,14,22,0.86); }
+  .lp-hero{ display: block; }
+  .lp-hero-bild{ position: relative; width: 100%; height: auto; aspect-ratio: 3 / 2; -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 100%); mask-image: linear-gradient(180deg, #000 70%, transparent 100%); }
+  .lp-hero .wrap{ padding-top: 0; margin-top: -1.5rem; }
+  .lp-hero-text > p{ max-width: none; }
   .lp-leistungen{ grid-template-columns: 1fr; }
 }
 @media (max-width: 560px){ .lp-cases{ grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce){
   .js .rv{ opacity: 1; transform: none; transition: none; }
   .lp-hero-text > *{ animation: none; }
-  .lp-case:hover img, .btn:hover{ transform: none; }
+  .btn:hover{ transform: none; }
 }
 </style>
 <script>document.documentElement.classList.add('js');</script>
@@ -79,7 +80,8 @@
 <main>
 
   <!-- HERO -->
-  <section class="lp-hero" style="background-image:url(images/card-holder.jpg)">
+  <section class="lp-hero">
+    <img class="lp-hero-bild" src="images/card-holder.jpg" alt="Visitenkarten von Melvona Marketing im Kartenständer aus dem 3D-Drucker" fetchpriority="high">
     <div class="wrap">
       <div class="lp-hero-text">
       <p class="kicker">Logo erstellen lassen · Hungen</p>
