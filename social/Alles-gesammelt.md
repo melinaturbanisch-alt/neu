@@ -14,7 +14,7 @@
 **Reihenfolge im Profil:** Über uns · Leistungen · Referenzen · Werkstatt · Preise · Fragen · Kontakt
 
 ### a) „Über uns“ (existiert schon)
-- Neues Titelbild: `instagram/highlight-cover/0_Ueber-uns.png` (Herz)
+- Titelbild bleibt (euer Personen-Symbol), die anderen Cover sind daran angepasst
 - Falls noch nicht drin: ein Foto von euch beiden als erste Story
 
 ### b) „Leistungen“ (neu, 8 Storys, alle fertig in `instagram/stories-leistungen/`)
