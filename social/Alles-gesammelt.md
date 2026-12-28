@@ -139,6 +139,7 @@ Die fertigen Texte für Claude in Chrome stehen in `social/Gesamtplan-Social-Med
 
 ## Regeln, die überall gelten
 - Nur echte Fotos als Kundenarbeit zeigen. Bei KI-Bildern das KI-Label setzen.
+- Facebook: immer nur als Seite „Melvona Marketing“, nie das private Profil. Geht es nicht als Seite, wird nicht gepostet.
 - Kunden nur markieren, wenn sie einverstanden sind.
 - Keine Seitenhiebe gegen andere Agenturen.
 - In Gruppen nie am selben Tag denselben Text posten.
