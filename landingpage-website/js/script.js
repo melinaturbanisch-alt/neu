@@ -5,7 +5,7 @@
    oder hoeren auf das Event 'melvonaEinwilligungAktualisiert'. */
 (function () {
   const SPEICHER_KEY = 'melvona_cookie_einwilligung';
-  const JETZT_VERSION = 1;
+  const JETZT_VERSION = 2; // 12/2026: neu abfragen (Anzeigen gestartet, Remarketing aus)
 
   function geladeneEinwilligung() {
     try {
