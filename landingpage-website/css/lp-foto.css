@@ -1,6 +1,5 @@
 /* Melvona Marketing — Anzeigen-Zielseite /logo: dunkel, großes Foto oben */
 
-@font-face{ font-family:"Cinzel"; font-style:normal; font-weight:500 700; font-display:swap; src:url("/fonts/cinzel-latin.woff2") format("woff2"); }
 @font-face{ font-family:"Jost"; font-style:normal; font-weight:300 600; font-display:swap; src:url("/fonts/jost-latin.woff2") format("woff2"); }
 
 :root{
@@ -26,11 +25,11 @@ p{ margin: 0; color: var(--ink-soft); }
 :focus-visible{ outline: 2px solid var(--copper); outline-offset: 3px; }
 
 .wrap{ max-width: var(--container); margin: 0 auto; padding: 0 var(--gutter); }
-h1, h2, h3{ margin: 0; color: var(--ink); line-height: 1.15; font-weight: 600; letter-spacing: 0.01em; font-family: "Cinzel", "Times New Roman", serif; hyphens: manual; -webkit-hyphens: manual; text-wrap: balance; }
+h1, h2, h3{ margin: 0; color: var(--ink); line-height: 1.15; font-weight: 600; letter-spacing: -0.01em; }
 h2{ font-size: clamp(1.7rem, 3vw, 2.3rem); margin-bottom: 1.8rem; }
 h3{ font-size: 1.12rem; font-weight: 500; }
 
-.btn{ display: inline-flex; align-items: center; justify-content: center; font-family: var(--font); font-size: 1rem; font-weight: 600; padding: 0.95em 1.7em; border-radius: 999px; border: 1px solid transparent; cursor: pointer; white-space: nowrap; transition: background 0.2s, color 0.2s; }
+.btn{ display: inline-flex; align-items: center; justify-content: center; font-family: var(--font); font-size: 1rem; font-weight: 600; padding: 0.95em 1.7em; border-radius: 6px; border: 1px solid transparent; cursor: pointer; white-space: nowrap; transition: background 0.2s, color 0.2s; }
 .btn-primary{ background: var(--copper); color: #0b1622; }
 .btn-primary:hover{ background: var(--copper-light); }
 .btn-ghost{ border-color: rgba(255,255,255,0.75); color: #fff; background: transparent; }

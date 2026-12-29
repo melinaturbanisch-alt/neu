@@ -1,0 +1,3 @@
+/* Ergänzungen 12/2026: keine Silbentrennung in Überschriften, runde Buttons */
+h1, h2, h3, h4{ word-break: normal; hyphens: manual; -webkit-hyphens: manual; text-wrap: balance; }
+.btn{ border-radius: 999px; }
