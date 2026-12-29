@@ -15,6 +15,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="images/logo-icon.png">
 <link rel="stylesheet" href="css/style.css">
+<style>
+.page-hero{ padding-bottom: 1.5rem; }
+.contact-block + .contact-block{ margin-top: 1.5rem; }
+.contact-grid{ align-items: start; }
+</style>
 </head>
 <body>
 
@@ -52,10 +57,13 @@
     <div class="wrap contact-grid">
 
       <div class="contact-info reveal">
-        <p style="margin-bottom:2.2rem;">Melvona Marketing sitzt in Hungen im Landkreis Gießen und betreut Kunden aus der Region ebenso wie darüber hinaus. Ob Sie schon eine genaue Vorstellung haben oder nur eine grobe Idee — schildern Sie uns kurz Ihre Situation, den Rest besprechen wir gemeinsam.</p>
         <div class="contact-block">
-          <span class="eyebrow">Standort</span>
-          <p>Vogelsbergstraße 55<br>35410 Hungen</p>
+          <span class="eyebrow">Standort &amp; Zeiten</span>
+          <p>Vogelsbergstraße 55, 35410 Hungen<br>Mo–Fr 14–20 Uhr, Sa 9–18 Uhr</p>
+        </div>
+        <div class="contact-block">
+          <span class="eyebrow">WhatsApp</span>
+          <a href="https://wa.me/491714104873?text=Hallo%2C%20ich%20interessiere%20mich%20f%C3%BCr%20Ihre%20Leistungen." target="_blank" rel="noopener">Nachricht schreiben</a>
         </div>
         <div class="contact-block">
           <span class="eyebrow">E-Mail</span>
@@ -95,12 +103,15 @@
         </div>
         <div class="field">
           <label for="anliegen">Worum geht es?</label>
-          <select id="anliegen" name="anliegen">
-            <option>Corporate Design</option>
-            <option>Website-Bau</option>
-            <option>Visitenkarten &amp; Print</option>
+          <select id="anliegen" name="anliegen" required>
+            <option value="" disabled selected>Bitte wählen</option>
+            <option>Logo &amp; Corporate Design</option>
+            <option>Website</option>
+            <option>Visitenkarten &amp; Druck</option>
             <option>Arbeitskleidung &amp; Merchandise</option>
-            <option>Digitaler Auftritt</option>
+            <option>Social Media</option>
+            <option>Google Ads</option>
+            <option>Fotografie &amp; Drohne</option>
             <option>Sonstiges</option>
           </select>
         </div>
@@ -123,7 +134,7 @@
     <div class="footer-grid">
       <div>
         <div class="footer-brand"><img src="images/logo-icon.png" alt="">Melvona Marketing</div>
-        <p class="footer-tagline">Ihre Marke. Ihr Auftritt. — Corporate Design, Print und digitale Auftritte für starke Marken und Unternehmen aus Hungen, dem Landkreis Gießen und darüber hinaus.</p>
+        <p class="footer-tagline">Ihr Unternehmen – Ihr Auftritt. Corporate Design, Print und digitale Auftritte für starke Marken und Unternehmen aus Hungen, dem Landkreis Gießen und darüber hinaus.</p>
       </div>
       <div class="footer-col">
         <h4>Navigation</h4>
@@ -140,6 +151,7 @@
           <li>Vogelsbergstraße 55, 35410 Hungen</li>
           <li><a href="mailto:kontakt@melvona.de">kontakt@melvona.de</a></li>
           <li><a href="tel:+491714104873">0171 / 410 4873</a></li>
+          <li><a href="https://www.instagram.com/melvona_de/" target="_blank" rel="noopener">Instagram @melvona_de</a></li>
         </ul>
       </div>
     </div>

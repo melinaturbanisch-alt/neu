@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leistungen — Melvona Marketing</title>
+<meta name="description" content="Logo, Druck, Arbeitskleidung, Websites ab 890 €, Social Media, Google Ads, Fotografie und Drohnenaufnahmen für Betriebe aus Hungen und der Region.">
+<link rel="canonical" href="https://www.melvona.de/leistungen">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Melvona Marketing">
+<meta property="og:title" content="Leistungen — Melvona Marketing">
+<meta property="og:description" content="Logo, Druck, Arbeitskleidung, Websites ab 890 €, Social Media, Google Ads, Fotografie und Drohnenaufnahmen für Betriebe aus Hungen und der Region.">
+<meta property="og:url" content="https://www.melvona.de/leistungen">
+<meta property="og:image" content="https://www.melvona.de/images/logo-hero-banner.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="images/logo-icon.png">
+<link rel="stylesheet" href="css/style.css">
+<style>
+.leistungen{ display: grid; gap: clamp(2.5rem, 5vw, 3.5rem); }
+.leistung{ display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(1.5rem, 4vw, 3rem); align-items: center; }
+.leistung:nth-child(even) .leistung-bild{ order: 2; }
+.leistung-bild img{ width: 100%; aspect-ratio: 16/10; object-fit: cover; border: 1px solid var(--line); }
+.leistung .idx{ font-family: var(--font-display); color: var(--copper-500); font-size: 0.8rem; letter-spacing: 0.2em; display: block; margin-bottom: 0.5rem; }
+.leistung h2{ font-size: clamp(1.5rem, 2.6vw, 2rem); margin-bottom: 0.8rem; }
+.leistung p strong{ color: var(--copper-300); font-weight: 500; }
+.leistung ul{ margin: 1rem 0 1.2rem; display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; font-size: 0.9rem; color: var(--slate); }
+.leistung ul li{ padding-left: 1.1em; position: relative; }
+.leistung ul li::before{ content: "—"; position: absolute; left: 0; color: var(--copper-500); }
+.leistung .mehr{ color: var(--copper-300); font-size: 0.95rem; border-bottom: 1px solid var(--line-strong); padding-bottom: 2px; }
+.leistung .mehr:hover{ color: var(--copper-400); }
+.page-hero{ padding-bottom: 2rem; }
+@media (max-width: 800px){ .leistung{ grid-template-columns: 1fr; } .leistung:nth-child(even) .leistung-bild{ order: 0; } }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a href="index.html" class="brand"><img src="images/logo-icon.png" alt="Melvona Marketing Logo">Melvona</a>
+    <a href="tel:+491714104873" class="header-tel" aria-label="Anrufen: 0171 410 4873">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L14 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 2 6a2 2 0 0 1 2-2z"/></svg>
+      0171 / 410 4873
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="index.html">Start</a>
+      <a href="leistungen.html" aria-current="page">Leistungen</a>
+      <a href="portfolio.html">Portfolio</a>
+      <a href="kontakt.html">Kontakt</a>
+      <a href="kontakt.html" class="btn btn-primary nav-cta">Projekt anfragen</a>
+    </nav>
+    <button class="nav-toggle" aria-label="Menü öffnen" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+
+  <section class="page-hero">
+    <div class="wrap">
+      <span class="eyebrow">Leistungen</span>
+      <h1>Ihr Auftritt.<br>Von A bis Z durchdacht.</h1>
+      <p class="lede">Vom Logo bis zur Google-Anzeige: Sie bekommen einzelne Bausteine oder alles aus einer Hand, passend zueinander.</p>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="wrap">
+      <div class="leistungen">
+        <article class="leistung reveal" id="leistung-01">
+          <div class="leistung-bild"><img src="images/cards-stack.jpg" alt="Gestapelte Visitenkarten von Melvona Marketing in Navy und Kupfer" loading="lazy"></div>
+          <div class="leistung-text">
+            <span class="idx">01</span>
+            <h2>Logo &amp; Corporate Design</h2>
+            <p>Logo, Farben und Schrift, die zu Ihrem Betrieb passen und überall gleich aussehen: auf der Karte, am Auto, auf der Website.</p>
+            <ul>
+              <li>Logo &amp; Wortmarke</li>
+              <li>Farben &amp; Schriften</li>
+              <li>Kleiner Styleguide für den Alltag</li>
+            </ul>
+            <a href="logo.html" class="mehr">Mehr zu Logo &amp; Druck →</a>
+          </div>
+        </article>
+        <article class="leistung reveal" id="leistung-02">
+          <div class="leistung-bild"><img src="images/cards-wohnmobil-closeup.jpg" alt="Visitenkarte der Lieblingswerkstatt in Wohnmobil-Sonderform" loading="lazy"></div>
+          <div class="leistung-text">
+            <span class="idx">02</span>
+            <h2>Druck &amp; Veredelung</h2>
+            <p>Visitenkarten, Flyer, Aufsteller und Aufkleber. Wir kümmern uns um Material und Druckerei, damit das Ergebnis aussieht wie geplant.</p>
+            <ul>
+              <li>Visitenkarten &amp; Flyer</li>
+              <li>Aufsteller &amp; Aufkleber</li>
+              <li>Folie, Prägung, Sonderformen</li>
+            </ul>
+            <a href="logo.html" class="mehr">Mehr zu Logo &amp; Druck →</a>
+          </div>
+        </article>
+        <article class="leistung reveal" id="leistung-03">
+          <div class="leistung-bild"><img src="images/polo-closeup.jpg" alt="Kupferfarbenes Melvona-Logo auf dunkelblauem Poloshirt" loading="lazy"></div>
+          <div class="leistung-text">
+            <span class="idx">03</span>
+            <h2>Arbeitskleidung &amp; Merchandise</h2>
+            <p>Poloshirts und Caps mit Ihrem Logo, bestickt oder bedruckt über unsere Partner. Dazu Kartenständer und kleine Objekte aus unserem 3D-Drucker.</p>
+            <ul>
+              <li>Shirts, Polos &amp; Caps</li>
+              <li>Stick &amp; Druck über Partner</li>
+              <li>3D-Druck mit Ihrem Logo</li>
+            </ul>
+            <a href="portfolio.html#melvona" class="mehr">Beispiel ansehen →</a>
+          </div>
+        </article>
+        <article class="leistung reveal" id="leistung-04">
+          <div class="leistung-bild"><img src="images/website-startseite-desktop.webp" alt="Startseite von melvona.de auf dem Laptop" loading="lazy"></div>
+          <div class="leistung-text">
+            <span class="idx">04</span>
+            <h2>Website</h2>
+            <p>Eine eigene Website für Ihren Betrieb, <strong>ab 890&nbsp;€ Festpreis</strong>. Kein Baukasten, gut lesbar auf dem Handy und so gebaut, dass Kunden Sie bei Google finden.</p>
+            <ul>
+              <li>Design passend zu Ihrem Logo</li>
+              <li>Startseite, Leistungen, Kontakt</li>
+              <li>Pflege nach dem Start</li>
+            </ul>
+            <a href="website.html" class="mehr">Mehr zur Website →</a>
+          </div>
+        </article>
+        <article class="leistung reveal" id="leistung-05">
+          <div class="leistung-bild"><img src="images/leistung-social-media.jpg" alt="Illustration eines Instagram-Profils auf dem Handy" loading="lazy"></div>
+          <div class="leistung-text">
+            <span class="idx">05</span>
+            <h2>Social Media</h2>
+            <p>Wir planen Ihre Beiträge, erstellen Fotos, Reels und Videos und posten für Sie auf Instagram und Facebook.</p>
+            <ul>
+              <li>Beiträge, Reels &amp; Stories</li>
+              <li>Redaktionsplan</li>
+              <li>Google-Unternehmensprofil</li>
+            </ul>
+            <a href="kontakt.html" class="mehr">Anfragen →</a>
+          </div>
+        </article>
+        <article class="leistung reveal" id="leistung-06">
+          <div class="leistung-bild"><img src="images/leistung-google-ads.jpg" alt="Illustration einer Google-Anzeige in den Suchergebnissen" loading="lazy"></div>
+          <div class="leistung-text">
+            <span class="idx">06</span>
+            <h2>Google Ads</h2>
+            <p>Werbung bei Google, damit man Sie findet, wenn jemand in Ihrer Region sucht. Wir richten die Anzeigen ein und behalten das Budget im Blick. Wie viel Sie ausgeben, legen Sie selbst fest.</p>
+            <ul>
+              <li>Anzeigen &amp; Suchbegriffe</li>
+              <li>Region &amp; Budget einstellen</li>
+              <li>Regelmäßige Kontrolle</li>
+            </ul>
+            <a href="kontakt.html" class="mehr">Anfragen →</a>
+          </div>
+        </article>
+        <article class="leistung reveal" id="leistung-07">
+          <div class="leistung-bild"><img src="images/drone-poster.jpg" alt="Standbild aus einer Drohnenaufnahme" loading="lazy"></div>
+          <div class="leistung-text">
+            <span class="idx">07</span>
+            <h2>Fotografie &amp; Drohne</h2>
+            <p>Fotos von Produkten, Team und Räumen sowie Drohnenaufnahmen von Ihrem Betrieb. Planung, Aufnahme und Bearbeitung aus einer Hand.</p>
+            <ul>
+              <li>Produkt- &amp; Teamfotos</li>
+              <li>Drohnenaufnahmen &amp; Video</li>
+              <li>Schnitt &amp; Bildbearbeitung</li>
+            </ul>
+            <a href="portfolio.html#fotografie" class="mehr">Beispiele ansehen →</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <svg class="facet-divider wrap" viewBox="0 0 1200 46" preserveAspectRatio="none" aria-hidden="true">
+    <polyline points="0,23 140,23 180,6 240,38 300,23 1200,23"/>
+  </svg>
+
+  <section class="section bg-raised">
+    <div class="wrap about-grid">
+      <div class="about-copy reveal">
+        <span class="eyebrow">Wie wir arbeiten</span>
+        <h2>Kein Baukasten. Jedes Projekt neu gedacht.</h2>
+        <div class="about-copy">
+          <p>Jeder Betrieb hat seine eigene Geschichte und seinen ganz eigenen Charakter. Wir übersetzen sie in Form, Farbe und Material — statt vorgefertigte Vorlagen zu füllen.</p>
+          <p>Am Ende steht kein Logo allein, sondern ein vollständiges Set: Karten, Kleidung, Website — abgestimmt bis ins Detail.</p>
+        </div>
+        <a href="kontakt.html" class="btn btn-primary">Projekt besprechen</a>
+      </div>
+      <img src="images/pen-holder.jpg" alt="3D-gedruckter Stifthalter mit Melvona-Logo auf einem Schreibtisch" class="reveal">
+    </div>
+  </section>
+
+  <section class="cta-band bordered-y">
+    <div class="wrap">
+      <span class="eyebrow">Nächster Schritt</span>
+      <h2>Erzählen Sie uns von Ihrem Betrieb.</h2>
+      <a href="kontakt.html" class="btn btn-primary">Kontakt aufnehmen</a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand"><img src="images/logo-icon.png" alt="">Melvona Marketing</div>
+        <p class="footer-tagline">Ihr Unternehmen – Ihr Auftritt. Corporate Design, Print und digitale Auftritte für starke Marken und Unternehmen aus Hungen, dem Landkreis Gießen und darüber hinaus.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Navigation</h4>
+        <ul>
+          <li><a href="index.html">Start</a></li>
+          <li><a href="leistungen.html">Leistungen</a></li>
+          <li><a href="portfolio.html">Portfolio</a></li>
+          <li><a href="kontakt.html">Kontakt</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Kontakt</h4>
+        <ul>
+          <li>Vogelsbergstraße 55, 35410 Hungen</li>
+          <li><a href="mailto:kontakt@melvona.de">kontakt@melvona.de</a></li>
+          <li><a href="tel:+491714104873">0171 / 410 4873</a></li>
+          <li><a href="https://www.instagram.com/melvona_de/" target="_blank" rel="noopener">Instagram @melvona_de</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="year"></span> Melvona Marketing</span>
+      <span><a href="impressum.html">Impressum</a> · <a href="agb.html">AGB</a> · <a href="datenschutz.html">Datenschutz</a></span>
+    </div>
+  </div>
+</footer>
+
+<script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+<script src="js/script.js"></script>
+</body>
+</html>

@@ -91,8 +91,10 @@ h1, h2, h3, h4{
   margin: 0;
   color: var(--cream);
   overflow-wrap: break-word;
-  word-break: break-word;
-  hyphens: auto;
+  word-break: normal;
+  hyphens: manual;
+  -webkit-hyphens: manual;
+  text-wrap: balance;
 }
 
 .eyebrow{
@@ -132,7 +134,7 @@ p{ margin: 0; color: var(--cream-dim); }
   text-transform: uppercase;
   padding: 1em 1.9em;
   border: 1px solid var(--copper-400);
-  border-radius: 2px;
+  border-radius: 999px;
   transition: background 0.3s var(--ease), color 0.3s var(--ease), transform 0.3s var(--ease);
   white-space: nowrap;
 }

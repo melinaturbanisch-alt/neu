@@ -1,0 +1,74 @@
+/* Melvona Marketing — nur für die Anzeigen-Zielseiten */
+
+.lp-header{
+  position: static;
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--navy-950);
+}
+.lp-header .wrap{ display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.lp-tel{
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+  color: var(--copper-300);
+  white-space: nowrap;
+}
+
+.lp-hero{ padding: clamp(3rem, 6vw, 4.5rem) 0 clamp(2.5rem, 5vw, 3.5rem); }
+.lp-hero h1{ max-width: 16em; }
+.lp-hero .lede{ margin-top: 1.2rem; }
+.lp-actions{ display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem; }
+.lp-trust{ margin-top: 1.4rem; font-size: 0.86rem; color: var(--slate); }
+
+.lp-block{ padding: clamp(2.5rem, 5vw, 3.75rem) 0; }
+.lp-block h2{ margin-bottom: 1.6rem; }
+
+.lp-steps{ display: grid; gap: 1.6rem; grid-template-columns: repeat(3, 1fr); }
+.lp-step .num{
+  font-family: var(--font-display);
+  color: var(--copper-400);
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+}
+.lp-step h3{ margin: 0.5rem 0 0.6rem; font-size: 1.05rem; }
+
+.lp-cases{ display: grid; gap: 1.6rem; grid-template-columns: repeat(3, 1fr); }
+.lp-case img{ width: 100%; height: 210px; object-fit: cover; border-radius: 2px; }
+.lp-case h3{ margin: 0.9rem 0 0.4rem; font-size: 1.05rem; }
+.lp-case .tag{
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--copper-300);
+}
+
+.lp-leistungen{ display: grid; gap: 0.9rem; max-width: 46em; padding: 0; margin: 0; }
+.lp-leistungen li{ list-style: none; padding-left: 1.4rem; position: relative; }
+.lp-leistungen li::before{ content: "—"; position: absolute; left: 0; color: var(--copper-400); }
+
+.lp-wer{ display: grid; grid-template-columns: 260px 1fr; gap: 2.2rem; align-items: start; }
+.lp-wer img{ width: 100%; border-radius: 2px; }
+
+.lp-faq{ display: grid; gap: 1.6rem; max-width: 46em; }
+.lp-faq h3{ font-size: 1rem; margin-bottom: 0.45rem; }
+
+.lp-abschluss{ background: var(--navy-900); border-top: 1px solid var(--line); }
+.lp-abschluss-grid{ display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: start; }
+.lp-telefon{
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 3.5vw, 2.3rem);
+  color: var(--copper-300);
+  display: inline-block;
+  margin: 0.6rem 0 1rem;
+}
+
+.lp-footer{ padding: 1.6rem 0; border-top: 1px solid var(--line); font-size: 0.85rem; color: var(--slate); }
+.lp-footer .wrap{ display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: space-between; }
+
+@media (max-width: 860px){
+  .lp-steps, .lp-cases, .lp-abschluss-grid{ grid-template-columns: 1fr; }
+  .lp-wer{ grid-template-columns: 1fr; }
+  .lp-wer img{ max-width: 260px; }
+}
