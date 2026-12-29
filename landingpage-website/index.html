@@ -57,11 +57,11 @@
 .kopf-hero{ position:relative; overflow:hidden; background:var(--kopf-bg); min-height:100vh; display:flex; align-items:center; justify-content:center; padding: clamp(6.5rem,10vw,8rem) 1.25rem clamp(3.5rem,6vw,5rem); text-align:center; }
 .netz-bg{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:0; }
 .kopf-hero-inhalt{ position:relative; z-index:1; max-width: 1100px; }
-.kopf-logo{ width: clamp(160px, 16vw, 270px); height:auto; margin: 0 auto; }
-.kopf-marke{ font-family:"Manrope",sans-serif; font-weight:500; text-transform:uppercase; letter-spacing:0.38em; color:var(--kopf-cu); font-size: clamp(0.9rem,1.4vw,1.3rem); margin: 1.2rem 0 0; padding-left:0.38em; }
-.kopf-hero h1{ font-family: Georgia, "Times New Roman", serif; font-weight:400; color:#fff; font-size: clamp(2.3rem, 5.4vw, 5.4rem); line-height:1.1; letter-spacing:0; margin: 1.6rem 0 1.4rem; text-transform:none; }
-.kopf-hero h1 span span{ color: var(--kopf-cu); }
-.kopf-hero h1 .nw{ white-space: nowrap; }
+.kopf-logo{ width: clamp(130px, 12.5vw, 220px); height:auto; margin: 0 auto; }
+.kopf-hero .kopf-marke{ font-family:"Manrope",sans-serif; font-weight:500; line-height:1.4; text-transform:uppercase; letter-spacing:0.38em; color:var(--kopf-cu); font-size: clamp(0.9rem,1.4vw,1.3rem); margin: 1.2rem 0 0; padding-left:0.38em; }
+.kopf-hero .kopf-spruch{ font-family: Georgia, "Times New Roman", serif; font-weight:400; color:#fff; font-size: clamp(2.3rem, 5.4vw, 5.4rem); line-height:1.1; letter-spacing:0; margin: 1.6rem 0 1.4rem; text-transform:none; }
+.kopf-hero .kopf-spruch span span{ color: var(--kopf-cu); }
+.kopf-hero .kopf-spruch .nw{ white-space: nowrap; }
 .kopf-text{ font-family:"Manrope",sans-serif; color:#fff; font-size: clamp(1.05rem,1.55vw,1.4rem); line-height:1.7; margin: 0 auto 2.4rem; max-width: 46em; }
 .kopf-buttons{ display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; }
 .kopf-btn{ font-family:"Poppins",sans-serif; font-weight:500; font-size: clamp(0.95rem,1.15vw,1.08rem); padding: 1.05em 2.1em; border-radius:999px; border:1.5px solid transparent; transition: background .25s, color .25s, transform .25s, border-color .25s; }
@@ -76,6 +76,15 @@
 .kopf-stimme .sterne{ color:#f4b942; letter-spacing:0.14em; font-size:0.95rem; }
 .kopf-stimme blockquote{ font-family:"Manrope",sans-serif; color:#fff; font-size:1rem; margin:0.35rem 0 0.3rem; font-style: italic; }
 .kopf-stimme figcaption{ font-family:"Manrope",sans-serif; font-size:0.82rem; color: var(--slate); }
+.kopf-hero .kopf-spruch{ margin: 1.3rem 0 0.9rem; }
+.kopf-leistungen{ font-family:"Poppins",sans-serif; font-size: clamp(0.78rem,1vw,0.95rem); letter-spacing:0.14em; text-transform:uppercase; color: var(--cream-dim); margin: 0 0 1.4rem; }
+.kopf-leistungen .nw{ white-space:nowrap; }
+@media (max-width:520px){ .kopf-leistungen{ letter-spacing:0.08em; font-size:0.74rem; } }
+.kopf-wa{ font-family:"Manrope",sans-serif; font-size:0.95rem; color: var(--slate); margin: 1.2rem 0 0; }
+.kopf-wa a{ color:#fff; border-bottom:1px solid #25d366; padding-bottom:1px; }
+.kopf-wa a:hover{ color:#25d366; }
+.site-header .nav-cta{ border-radius:999px; text-transform:none; letter-spacing:0.02em; font-weight:500; }
+.kopf-stimme{ margin-top: 2rem !important; }
 .kopf-unter{ font-family:"Manrope",sans-serif; font-weight:500; text-transform:uppercase; letter-spacing:0.3em; padding-left:0.3em; color:#fff; opacity:0.75; font-size: clamp(0.72rem,0.95vw,0.9rem); margin: 0.6rem 0 0; }
 .site-header .wrap{ max-width: none; padding-left: clamp(1.25rem, 3vw, 2.75rem); padding-right: clamp(1.25rem, 3vw, 2.75rem); }
 @media (max-width: 859px){
@@ -214,14 +223,15 @@
 </svg>
     <div class="kopf-hero-inhalt">
       <img class="kopf-logo" src="images/logo-hero.webp" alt="Melvona Marketing Logo — geometrisches M in Kupfer" fetchpriority="high">
-      <p class="kopf-marke">Melvona Marketing</p>
-      <p class="kopf-unter">Werbeagentur aus Hungen</p>
-      <h1><span class="nw">Ihr <span>Unternehmen</span> -</span> <span class="nw">Ihr <span>Auftritt</span></span></h1>
+      <h1 class="kopf-marke">Werbeagentur aus Hungen</h1>
+      <p class="kopf-spruch"><span class="nw">Ihr <span>Unternehmen</span> –</span> <span class="nw">Ihr <span>Auftritt</span></span></p>
+      <p class="kopf-leistungen">Logo · Druck · Kleidung · Website · <span class="nw">Social Media</span></p>
       <p class="kopf-text">Sie machen Ihre Arbeit, wir kümmern uns um Ihren Auftritt:<br class="ab-tablet"> gedruckt und online.</p>
       <div class="kopf-buttons">
         <a href="kontakt.html" class="kopf-btn kopf-btn-voll">Erstgespräch anfragen</a>
         <a href="portfolio.html" class="kopf-btn kopf-btn-rand">Arbeiten ansehen</a>
       </div>
+      <p class="kopf-wa">oder direkt <a href="https://wa.me/491714104873?text=Hallo%2C%20ich%20interessiere%20mich%20f%C3%BCr%20Ihre%20Leistungen." target="_blank" rel="noopener">per WhatsApp schreiben</a></p>
       <figure class="kopf-stimme">
         <div class="sterne" aria-label="5 von 5 Sternen">★★★★★</div>
         <blockquote>„Einen sehr guten Job gemacht mit meiner Werbeanzeige.“</blockquote>
