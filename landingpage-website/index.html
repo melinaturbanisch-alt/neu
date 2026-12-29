@@ -39,6 +39,48 @@
   .hero-bild{ order: -1; }
   .hero-bild img{ max-width: 150px; margin: 0 auto; }
 }
+
+/* ---- Neuer Kopfbereich Startseite ---- */
+@font-face{ font-family:"Manrope"; font-style:normal; font-weight:400 600; font-display:swap; src:url("/fonts/manrope-latin.woff2") format("woff2"); }
+@font-face{ font-family:"Poppins"; font-style:normal; font-weight:400; font-display:swap; src:url("/fonts/poppins-400-latin.woff2") format("woff2"); }
+@font-face{ font-family:"Poppins"; font-style:normal; font-weight:500; font-display:swap; src:url("/fonts/poppins-500-latin.woff2") format("woff2"); }
+@font-face{ font-family:"Poppins"; font-style:normal; font-weight:600; font-display:swap; src:url("/fonts/poppins-600-latin.woff2") format("woff2"); }
+:root{ --kopf-bg:#060e16; --kopf-cu:#cd9f72; }
+.kopf-neu .wrap{ max-width: 1320px; }
+.kopf-neu.scrolled{ background: rgba(6,14,22,0.94); }
+.kopf-wort{ font-family:"Poppins",sans-serif; font-weight:600; font-size:1.55rem; letter-spacing:0.09em; color:#fff; }
+.kopf-neu .nav-links a:not(.kopf-tel){ font-family:"Poppins",sans-serif; font-size:0.86rem; letter-spacing:0.04em; color:#fff; }
+.kopf-neu .nav-links a:not(.kopf-tel)::after{ background: var(--kopf-cu); }
+.kopf-neu .nav-links a.kopf-tel{ font-family:"Poppins",sans-serif; font-weight:500; font-size:0.9rem; letter-spacing:0.03em; background:var(--kopf-cu); color:#0b1520; padding:0.85em 1.6em; border-radius:999px; white-space:nowrap; transition: background .25s, transform .25s; }
+.kopf-neu .nav-links a.kopf-tel:hover{ background:#dcb48c; transform: translateY(-2px); }
+.kopf-tel::after{ display:none !important; }
+.kopf-hero{ position:relative; overflow:hidden; background:var(--kopf-bg); min-height:100vh; display:flex; align-items:center; justify-content:center; padding: clamp(6.5rem,10vw,8rem) 1.25rem clamp(3.5rem,6vw,5rem); text-align:center; }
+.netz-bg{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:0; }
+.kopf-hero-inhalt{ position:relative; z-index:1; max-width: 1100px; }
+.kopf-logo{ width: clamp(170px, 18vw, 300px); height:auto; margin: 0 auto; }
+.kopf-marke{ font-family:"Manrope",sans-serif; font-weight:500; text-transform:uppercase; letter-spacing:0.38em; color:var(--kopf-cu); font-size: clamp(0.9rem,1.4vw,1.3rem); margin: 1.2rem 0 0; padding-left:0.38em; }
+.kopf-hero h1{ font-family: Georgia, "Times New Roman", serif; font-weight:400; color:#fff; font-size: clamp(2.3rem, 5.4vw, 5.4rem); line-height:1.1; letter-spacing:0; margin: 1.6rem 0 1.4rem; text-transform:none; }
+.kopf-hero h1 span span{ color: var(--kopf-cu); }
+.kopf-hero h1 .nw{ white-space: nowrap; }
+.kopf-text{ font-family:"Manrope",sans-serif; color:#fff; font-size: clamp(1.05rem,1.55vw,1.4rem); line-height:1.7; margin: 0 auto 2.4rem; max-width: 46em; }
+.kopf-buttons{ display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; }
+.kopf-btn{ font-family:"Poppins",sans-serif; font-weight:500; font-size: clamp(0.95rem,1.15vw,1.08rem); padding: 1.05em 2.1em; border-radius:999px; border:1.5px solid transparent; transition: background .25s, color .25s, transform .25s, border-color .25s; }
+.kopf-btn-voll{ background:var(--kopf-cu); color:#0b1520; }
+.kopf-btn-voll:hover{ background:#dcb48c; transform:translateY(-2px); }
+.kopf-btn-rand{ border-color:#fff; color:#fff; }
+.kopf-btn-rand:hover{ border-color:var(--kopf-cu); color:var(--kopf-cu); transform:translateY(-2px); }
+@media (max-width: 859px){
+  .kopf-neu .nav-links{ background:#0b1621; }
+  .kopf-neu .nav-links a:not(.kopf-tel){ font-size:1.05rem; }
+  .kopf-neu .nav-links a.kopf-tel{ margin-top: 0.6rem; }
+  .kopf-wort{ font-size:1.3rem; }
+  .ab-tablet{ display:none; }
+  .netz-bg{ opacity:0.7; }
+}
+@media (max-width: 520px){
+  .kopf-hero{ min-height: auto; }
+  .kopf-buttons{ flex-direction:column; align-items:stretch; max-width: 320px; margin: 0 auto; }
+}
 </style>
 <script type="application/ld+json">
 {
@@ -67,19 +109,14 @@
 </head>
 <body>
 
-<header class="site-header">
+<header class="site-header kopf-neu">
   <div class="wrap">
-    <a href="index.html" class="brand"><img src="images/logo-icon.png" alt="Melvona Marketing Logo">Melvona</a>
-    <a href="tel:+491714104873" class="header-tel" aria-label="Anrufen: 0171 410 4873">
-      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L14 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 2 6a2 2 0 0 1 2-2z"/></svg>
-      0171 / 410 4873
-    </a>
+    <a href="index.html" class="kopf-wort" aria-label="Melvona Marketing, Startseite">MELVONA</a>
     <nav class="nav-links" id="navLinks">
-      <a href="index.html" aria-current="page">Start</a>
       <a href="leistungen.html">Leistungen</a>
       <a href="portfolio.html">Portfolio</a>
       <a href="kontakt.html">Kontakt</a>
-      <a href="kontakt.html" class="btn btn-primary nav-cta">Projekt anfragen</a>
+      <a href="tel:+491714104873" class="kopf-tel" aria-label="Anrufen: 0171 410 4873">0171 / 410 4873</a>
     </nav>
     <button class="nav-toggle" aria-label="Menü öffnen" aria-expanded="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
@@ -90,40 +127,85 @@
 <main>
 
   <!-- HERO -->
-  <section class="hero hero-neu">
-    <svg class="mesh-bg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <g stroke="#d69d6c" stroke-width="0.6" opacity="0.16" fill="none">
-        <polyline points="900,40 1050,120 1180,60"/>
-        <polyline points="900,40 980,220 1050,120"/>
-        <polyline points="980,220 1120,260 1050,120"/>
-        <polyline points="1120,260 1180,60 1050,120"/>
-        <polyline points="980,220 1000,380 1120,260"/>
-        <polyline points="1000,380 1180,420 1120,260"/>
-        <polyline points="60,600 220,660 180,760"/>
-        <polyline points="220,660 260,540 60,600"/>
-        <polyline points="260,540 400,580 220,660"/>
-        <polyline points="180,760 220,660 340,780"/>
+  <section class="kopf-hero">
+    <svg class="netz-bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g stroke="#2c3e52" stroke-width="1.1" fill="none">
+        <line x1="40" y1="120" x2="180" y2="60"/>
+        <line x1="40" y1="120" x2="300" y2="210"/>
+        <line x1="40" y1="120" x2="120" y2="330"/>
+        <line x1="180" y1="60" x2="300" y2="210"/>
+        <line x1="180" y1="60" x2="120" y2="330"/>
+        <line x1="300" y1="210" x2="120" y2="330"/>
+        <line x1="120" y1="330" x2="30" y2="520"/>
+        <line x1="120" y1="330" x2="210" y2="470"/>
+        <line x1="30" y1="520" x2="210" y2="470"/>
+        <line x1="30" y1="520" x2="90" y2="760"/>
+        <line x1="210" y1="470" x2="360" y2="610"/>
+        <line x1="360" y1="610" x2="90" y2="760"/>
+        <line x1="360" y1="610" x2="260" y2="860"/>
+        <line x1="360" y1="610" x2="420" y2="800"/>
+        <line x1="360" y1="610" x2="520" y2="700"/>
+        <line x1="90" y1="760" x2="260" y2="860"/>
+        <line x1="260" y1="860" x2="420" y2="800"/>
+        <line x1="260" y1="860" x2="520" y2="700"/>
+        <line x1="420" y1="800" x2="520" y2="700"/>
+        <line x1="1230" y1="150" x2="1300" y2="180"/>
+        <line x1="1230" y1="150" x2="1460" y2="90"/>
+        <line x1="1230" y1="150" x2="1380" y2="330"/>
+        <line x1="1300" y1="180" x2="1460" y2="90"/>
+        <line x1="1300" y1="180" x2="1560" y2="250"/>
+        <line x1="1300" y1="180" x2="1380" y2="330"/>
+        <line x1="1460" y1="90" x2="1560" y2="250"/>
+        <line x1="1460" y1="90" x2="1380" y2="330"/>
+        <line x1="1560" y1="250" x2="1380" y2="330"/>
+        <line x1="1380" y1="330" x2="1250" y2="470"/>
+        <line x1="1380" y1="330" x2="1520" y2="520"/>
+        <line x1="1250" y1="470" x2="1420" y2="660"/>
+        <line x1="1250" y1="470" x2="1180" y2="700"/>
+        <line x1="1520" y1="520" x2="1420" y2="660"/>
+        <line x1="1520" y1="520" x2="1580" y2="780"/>
+        <line x1="1420" y1="660" x2="1580" y2="780"/>
+        <line x1="1420" y1="660" x2="1300" y2="820"/>
+        <line x1="1420" y1="660" x2="1120" y2="880"/>
+        <line x1="1580" y1="780" x2="1300" y2="820"/>
+        <line x1="1300" y1="820" x2="1180" y2="700"/>
+        <line x1="1300" y1="820" x2="1120" y2="880"/>
+        <line x1="1180" y1="700" x2="1120" y2="880"/>
       </g>
-    </svg>
-    <div class="wrap hero-grid">
-      <div>
-        <span class="eyebrow">Werbeagentur aus Hungen</span>
-        <h1><span>Logo, Druck, Website, <span class="nw">Social Media.</span></span> <span class="h1-2">Alles aus einer Hand.</span></h1>
-        <p class="lede">Wir sind Melina und Luis aus Hungen. Wir gestalten Ihren Auftritt und setzen ihn um: vom Logo über Visitenkarten und Arbeitskleidung bis zur Website und Ihren Social-Media-Kanälen.</p>
-        <div class="hero-actions">
-          <a href="kontakt.html" class="btn btn-primary">Erstgespräch anfragen</a>
-          <a href="https://wa.me/491714104873?text=Hallo%2C%20ich%20interessiere%20mich%20f%C3%BCr%20Ihre%20Leistungen." class="btn btn-wa" target="_blank" rel="noopener">WhatsApp</a>
-          <a href="tel:+491714104873" class="btn btn-ghost">Anrufen</a>
-        </div>
-        <p class="hero-hinweis">Das erste Gespräch ist kostenlos. Wir melden uns werktags innerhalb von 24 Stunden.</p>
-        <figure class="hero-stimme">
-          <div class="sterne" aria-label="5 von 5 Sternen">★★★★★</div>
-          <blockquote>„Einen sehr guten Job gemacht mit meiner Werbeanzeige.“</blockquote>
-          <figcaption>Lukas Kunert, Lieblingswerkstatt · Google-Bewertung</figcaption>
-        </figure>
-      </div>
-      <div class="hero-bild">
-        <img src="images/logo-hero.webp" alt="Melvona Marketing Logo — geometrisches M mit Skorpion-Stachel in Kupfer" fetchpriority="high">
+  <g fill="#34485e">
+        <circle cx="40" cy="120" r="4.5"/>
+        <circle cx="180" cy="60" r="4.5"/>
+        <circle cx="300" cy="210" r="4.5"/>
+        <circle cx="120" cy="330" r="4.5"/>
+        <circle cx="30" cy="520" r="4.5"/>
+        <circle cx="210" cy="470" r="4.5"/>
+        <circle cx="360" cy="610" r="4.5"/>
+        <circle cx="90" cy="760" r="4.5"/>
+        <circle cx="260" cy="860" r="4.5"/>
+        <circle cx="420" cy="800" r="4.5"/>
+        <circle cx="520" cy="700" r="4.5"/>
+        <circle cx="1230" cy="150" r="4.5"/>
+        <circle cx="1300" cy="180" r="4.5"/>
+        <circle cx="1460" cy="90" r="4.5"/>
+        <circle cx="1560" cy="250" r="4.5"/>
+        <circle cx="1380" cy="330" r="4.5"/>
+        <circle cx="1250" cy="470" r="4.5"/>
+        <circle cx="1520" cy="520" r="4.5"/>
+        <circle cx="1420" cy="660" r="4.5"/>
+        <circle cx="1580" cy="780" r="4.5"/>
+        <circle cx="1300" cy="820" r="4.5"/>
+        <circle cx="1180" cy="700" r="4.5"/>
+        <circle cx="1120" cy="880" r="4.5"/>
+      </g>
+</svg>
+    <div class="kopf-hero-inhalt">
+      <img class="kopf-logo" src="images/logo-hero.webp" alt="Melvona Marketing Logo — geometrisches M in Kupfer" fetchpriority="high">
+      <p class="kopf-marke">Melvona Marketing</p>
+      <h1><span class="nw">Ihr <span>Unternehmen</span> -</span> <span class="nw">Ihr <span>Auftritt</span></span></h1>
+      <p class="kopf-text">Sie machen Ihre Arbeit, wir kümmern uns um Ihren Auftritt:<br class="ab-tablet"> gedruckt und online.</p>
+      <div class="kopf-buttons">
+        <a href="kontakt.html" class="kopf-btn kopf-btn-voll">Erstgespräch anfragen</a>
+        <a href="portfolio.html" class="kopf-btn kopf-btn-rand">Arbeiten ansehen</a>
       </div>
     </div>
   </section>
