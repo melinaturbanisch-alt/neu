@@ -109,6 +109,18 @@
       "destination": "https://raw.githubusercontent.com/melinaturbanisch-alt/neu/23c687e6fbff62ef9356f8629d15f84eb5cea9be/landingpage-website/images/tiere-hund-zuckerstange.jpg"
     },
     {
+      "source": "/images/rewe-sticker-alle.jpg",
+      "destination": "https://raw.githubusercontent.com/melinaturbanisch-alt/neu/0710a70b5ecf2776613f02603468e672be0a813e/landingpage-website/images/rewe-sticker-alle.jpg"
+    },
+    {
+      "source": "/images/rewe-sticker-camouflage.jpg",
+      "destination": "https://raw.githubusercontent.com/melinaturbanisch-alt/neu/0710a70b5ecf2776613f02603468e672be0a813e/landingpage-website/images/rewe-sticker-camouflage.jpg"
+    },
+    {
+      "source": "/images/rewe-sticker-italien.jpg",
+      "destination": "https://raw.githubusercontent.com/melinaturbanisch-alt/neu/0710a70b5ecf2776613f02603468e672be0a813e/landingpage-website/images/rewe-sticker-italien.jpg"
+    },
+    {
       "source": "/googlec78bb2a285aebe6c.html",
       "destination": "/googlec78bb2a285aebe6c.html"
     }
