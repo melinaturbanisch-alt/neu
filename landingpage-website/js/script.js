@@ -54,7 +54,7 @@
           <a href="datenschutz.html">Datenschutzerklärung</a>
         </p>
         <div class="cookie-banner-actions">
-          <button type="button" class="btn btn-ghost cookie-btn-ablehnen" style="min-width:10rem;justify-content:center">Ablehnen</button>
+          <button type="button" class="btn btn-primary cookie-btn-ablehnen" style="min-width:10rem;justify-content:center">Ablehnen</button>
           <button type="button" class="btn btn-primary cookie-btn-akzeptieren" style="min-width:10rem;justify-content:center">Akzeptieren</button>
         </div>
       </div>`;

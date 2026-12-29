@@ -57,15 +57,19 @@ var MELVONA_ADS = {
     gtag('consent', 'update', {
       ad_storage: 'granted',
       ad_user_data: 'granted',
-      ad_personalization: 'granted'
+      ad_personalization: 'denied' // kein Remarketing / keine personalisierte Werbung
     });
     var s = document.createElement('script');
     s.async = true;
     s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(cfg.id);
     document.head.appendChild(s);
     gtag('js', new Date());
-    // Keine Formulardaten (E-Mail/Telefon) an Google — siehe Datenschutzerklärung Abschnitt 6
-    gtag('config', cfg.id, { allow_enhanced_conversions: false });
+    // Keine Formulardaten (E-Mail/Telefon) an Google — siehe Datenschutzerklärung Abschnitt 8
+    gtag('config', cfg.id, {
+      allow_enhanced_conversions: false,
+      allow_google_signals: false,              // keine Remarketing-Zielgruppen
+      allow_ad_personalization_signals: false   // keine personalisierte Werbung
+    });
     if (istDankeSeite()) sendeAnfrageConversion();
   }
 
