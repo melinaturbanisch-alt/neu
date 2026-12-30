@@ -1,3 +1,5 @@
 /* Ergänzungen 12/2026: keine Silbentrennung in Überschriften, runde Buttons */
 h1, h2, h3, h4{ word-break: normal; hyphens: manual; -webkit-hyphens: manual; text-wrap: balance; }
 .btn{ border-radius: 999px; }
+/* Menü mit 5 Punkten: auf mittleren Bildschirmen enger, Telefon steht dort im Menü-Button/Footer */
+@media (min-width: 860px) and (max-width: 1140px){ .header-tel{ display: none; } .nav-links{ gap: 1.1rem; } .nav-links a:not(.nav-cta){ letter-spacing: 0.1em; } }
